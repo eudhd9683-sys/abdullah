@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ex Astris Protocol | Terminal</title>
+    <!-- Fonts -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    
+    <style>
+        :root {
+            --cyan: #00f2ff;
+            /* الشفافية المطلوبة 50% مع تأثير ضبابي قوي */
+            --glass: rgba(255, 255, 255, 0.1); 
+            --dark-bg: #01050a;
+            --text-dark: #111;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+
+        /* 1. Background Video */
+        #video-background {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            object-fit: cover;
+            filter: brightness(1);
+        }
+
+        /* 2. Containers */
+        .main-wrapper {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.5s;
+        }
+
+        /* 3. Glass Card Styling */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-top: 5px solid var(--cyan);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border-radius: 5px;
+            animation: fadeIn 0.8s ease;
+            color: var(--text-dark);
+        }
+
+        h2 { font-family: 'Orbitron', sans-serif; letter-spacing: 4px; margin-bottom: 25px; color: var(--text-dark); }
+        
+        .input-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 0.9rem; }
+        input {
+            width: 100%; padding: 14px;
+            border: 1px solid rgba(0,0,0,0.1);
+            background: rgba(255,255,255,0.4);
+            border-radius: 2px; color: #000;
+            font-size: 1rem;
+        }
+        input:focus { outline: none; border-color: var(--cyan); background: rgba(255,255,255,0.7); }
+
+        .btn {
+            width: 100%; padding: 16px;
+            background: #111; color: var(--cyan);
+            border: 1px solid var(--cyan);
+            cursor: pointer; font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+            transition: 0.4s;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .btn:hover { background: var(--cyan); color: #111; box-shadow: 0 0 25px var(--cyan); }
+
+        /* 4. Homepage Layout */
+        #homepage {
+            display: none;
+            width: 100%; height: 100vh;
+            padding: 50px 120px;
+            animation: fadeIn 1.2s ease;
+            position: relative;
+        }
+
+        .side-nav {
+            position: fixed; left: 0; top: 0; width: 80px; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(15px);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+        .nav-item { margin: 25px 0; font-size: 1.8rem; cursor: pointer; opacity: 0.5; transition: 0.3s; color: white; }
+        .nav-item.active { opacity: 1; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+        .nav-item:hover { opacity: 1; color: var(--cyan); transform: scale(1.2); }
+
+        .content-section { 
+            display: none; 
+            max-width: 900px; 
+            text-align: left; 
+            color: white;
+            animation: slideLeft 0.6s ease;
+            padding-top: 10vh;
+        }
+        .content-section.active { display: block; }
+
+        .logo-main { font-family: 'Orbitron'; font-size: clamp(2rem, 8vw, 4.5rem); letter-spacing: 12px; text-shadow: 0 0 20px var(--cyan); margin-bottom: 20px; }
+        
+        .welcome-panel {
+            background: var(--glass); padding: 15px 25px;
+            border-left: 5px solid var(--cyan); color: var(--text-dark);
+            margin-bottom: 30px; font-weight: 900;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+        }
+
+        /* 5. Audio Control */
+        .audio-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            background: rgba(255,255,255,0.2); border: 1px solid #fff;
+            color: #fff; width: 55px; height: 55px; border-radius: 50%;
+            cursor: pointer; z-index: 200; font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideLeft { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- Background Video -->
+    <video autoplay loop muted playsinline id="video-background">
+        <!-- رابط فيديو بدقة عالية لضمان عمل الخلفية -->
+        <source src="pv_en.mp4" type="video/mp4">
+    </video>
+
+    <button class="audio-btn" id="audioToggle" onclick="toggleMute()">🔊</button>
+
+    <!-- 1. LOGIN & THANK YOU SCREENS -->
+    <div class="main-wrapper" id="auth-wrapper">
+        <!-- Login Card -->
+        <div class="glass-card" id="login-card">
+            <img src="title.8f65f5f41c0a6f61f605.svg" alt="">
+            <h2 style="font-size: 1.5rem;">login</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>User Name</label>
+                    <input type="text" id="username" required placeholder="Enter Your Name">
+                </div>
+                <div class="input-group">
+                    <label>User Password</label>
+                    <input type="password" required placeholder="Enter Your Password">
+                </div>
+                <button type="submit" class="btn">submit</button>
+            </form>
+        </div>
+
+        <!-- Thank You Card -->
+        <div class="glass-card" id="thank-you-card" style="display: none;">
+            <h2 style="color: #000;">SYNC SUCCESSFUL</h2>
+            <div class="welcome-panel">
+                DATA VERIFIED: <span id="thank-you-user"></span>
+            </div>
+            <p style="margin-bottom: 25px; font-weight: bold; color: #222;">The Ex Astris protocol is ready to go. Access to Aliendo has been authorized.</p>
+            <button class="btn" onclick="showHomepage()">ENTER TERMINAL</button>
+        </div>
+    </div>
+
+    <!-- 2. MAIN TERMINAL (Homepage & Pages) -->
+    <div id="homepage">
+        <!-- Side Navigation -->
+        <div class="side-nav">
+            <div class="nav-item active" data-page="home" onclick="switchPage('home', this)">🏠</div>
+            <div class="nav-item" data-page="world" onclick="switchPage('world', this)">🌐</div>
+            <div class="nav-item" data-page="characters" onclick="switchPage('characters', this)">⚔️</div>
+            <div class="nav-item" onclick="location.reload()">🚪</div>
+        </div>
+
+        <!-- Sections -->
+        <div id="home" class="content-section active">
+            <h1 class="logo-main">EX ASTRIS</h1>
+            <div class="welcome-panel">
+                IDENTIFIED: INVESTIGATOR <span id="user-display"></span>
+            </div>
+            <p style="font-size: 1.2rem; line-height: 1.8; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+                Explore the dual nature of Allindo. A world of perpetual storms and ancient secrets awaits your discovery. 
+                Navigate through the shifting sands of a civilization lost in time.
+            </p>
+        </div>
+
+        <div id="world" class="content-section">
+            <h1 class="logo-main" style="font-size: 3.5rem;">WORLD</h1>
+            <div class="welcome-panel">PLANET ALLINDO: ORBITAL STATUS</div>
+            <p style="font-size: 1.2rem; line-height: 1.8;">
+                The world is divided between light and darkness. Discover unique biomes where the sun never sets. 
+                Every step on Allindo reveals a fragment of its cosmic history.
+            </p>
+        </div>
+
+        <div id="characters" class="content-section">
+            <h1 class="logo-main" style="font-size: 3.5rem;">ARCHIVE</h1>
+            <div class="welcome-panel">TEAM ROSTER DATA</div>
+            <p style="font-size: 1.2rem; line-height: 1.8;">
+                Meet Vi³ and Yan. Each investigator possesses unique tactical skills designed to survive 
+                the harsh environments of the Allindo expedition.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById("video-background");
+        const audioBtn = document.getElementById("audioToggle");
+
+        function toggleMute() {
+            video.muted = !video.muted;
+            audioBtn.innerHTML = video.muted ? "🔊" : "🔇";
+        }
+
+        // 1. Logic for Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('username').value;
+            
+            // Show Thank You Screen
+            document.getElementById('login-card').style.display = 'none';
+            document.getElementById('thank-you-card').style.display = 'block';
+            document.getElementById('thank-you-user').innerText = name.toUpperCase();
+            document.getElementById('user-display').innerText = name.toUpperCase();
+        });
+
+        // 2. Transition to Homepage
+        function showHomepage() {
+            document.getElementById('auth-wrapper').style.display = 'none';
+            document.getElementById('homepage').style.display = 'block';
+        }
+
+        // 3. Navigation Switcher
+        function switchPage(pageId, element) {
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            // Add active class to clicked item
+            element.classList.add('active');
+
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // Show target section
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Parallax Effect for Glass Items
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 50;
+            const y = (window.innerHeight / 2 - e.pageY) / 50;
+            
+            const activeCard = document.querySelector('.glass-card:not([style*="display: none"])');
+            if(activeCard) activeCard.style.transform = `translate(${x}px, ${y}px)`;
+        });
+        
+    </script>
+</body>
+</html>
