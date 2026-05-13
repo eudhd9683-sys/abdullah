@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>3D Minecraft World - High Quality</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000; font-family: 'Courier New', monospace; user-select: none; }
+        
+        /* 通用菜单样式 */
+        .menu {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 100; transition: opacity 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        
+        .menu.hidden { opacity: 0; pointer-events: none; }
+        
+        h1, h2 { color: white; text-shadow:3px 3px 0 #3f3f3f; letter-spacing: 2px; margin-bottom: 2rem; }
+        h1 { font-size: 4rem; animation: titlePulse 3s infinite; }
+        h2 { font-size: 2.5rem; }
+        
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+            50% { transform: scale(1.05); text-shadow: 0 0 20px rgba(255,255,255,0.8); }
+        }
+        
+        .button {
+            padding: 15px 30px; font-size: 1.5rem; background-color: #8b8b8b;
+            color: white; border: 2px solid #000; border-radius: 0; cursor: pointer;
+            box-shadow: inset -4px -4px 0 rgba(0,0,0,0.5), inset 4px 4px 0 rgba(255,255,255,0.3);
+            transition: all 0.1s; font-family: 'Courier New', monospace;
+            margin: 10px; min-width: 200px; letter-spacing: 1px; text-shadow: 2px 2px 0 #3f3f3f;
+        }
+        
+        .button:hover { background-color: #9b9b9b; transform: scale(1.05); box-shadow: 0 0 15px rgba(255,255,255,0.5); }
+        .button:active { background-color: #7b7b7b; transform: scale(0.95); }
+        
+        /* 加载屏幕 */
+        #loading-bar-container {
+            width: 50%; height: 30px; background-color: #8b8b8b;
+            box-shadow: inset -4px -4px 0 rgba(0,0,0,0.5), inset 4px 4px 0 rgba(255,255,255,0.3);
+            border: 2px solid #000; border-radius: 0; overflow: hidden; margin-top: 20px;
+        }
+        
+        #loading-bar { height: 100%; background-color: #5CBF60; width: 0%; transition: width 0.3s; }
+        #loading-text { color: white; font-size: 1.5rem; margin-bottom: 20px; letter-spacing: 2px; text-shadow: 2px 2px 0 #3f3f3f; }
+        
+        /* 世界选择 */
+        .world-container { display: flex; flex-wrap: wrap; justify-content: center; max-width: 80%; }
+        
+        .world-card {
+            width: 200px; height: 200px; background-color: rgba(139, 139, 139, 0.8);
+            border: 2px solid #000; border-radius: 0; margin: 10px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; transition: all 0.3s;
+            box-shadow: inset -4px -4px 0 rgba(0,0,0,0.5), inset 4px 4px 0 rgba(255,255,255,0.3);
+        }
+        
+        .world-card:hover { background-color: rgba(155, 155, 155, 0.9); transform: translateY(-5px); border-color: #4CAF50; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .world-card h3 { color: white; margin: 10px 0; text-shadow: 2px 2px 0 #3f3f3f; }
+        .world-card p { color: #eee; font-size: 0.9rem; margin: 5px 0; text-shadow: 1px 1px 0 #3f3f3f; }
+        
+        /* 设置菜单 */
+        .settings-container {
+            width: 60%; max-width: 600px; background-color: rgba(139, 139, 139, 0.8);
+            border: 2px solid #000; border-radius: 0; padding: 20px; margin-bottom: 20px;
+            box-shadow: inset -4px -4px 0 rgba(0,0,0,0.5), inset 4px 4px 0 rgba(255,255,255,0.3);
+        }
+        
+        .setting-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .setting-item label { color: white; font-size: 1.2rem; text-shadow: 1px 1px 0 #3f3f3f; }
+        .setting-item input[type="range"] { width: 50%; }
+        .setting-item select { padding: 8px; background-color: rgba(0, 0, 0, 0.5); color: white; border: 1px solid #555; border-radius: 0; }
+        .setting-item input[type="checkbox"] { width: 20px; height: 20px; }
+        
+        /* 游戏UI */
+        #ui { position: absolute; top: 10px; left: 10px; color: white; pointer-events: none; text-shadow: 2px 2px 0 #3f3f3f; font-weight: bold; }
+        
+        #crosshair {
+            position: absolute; top: 50%; left: 50%; width: 20px; height: 20px;
+            transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: difference;
+            z-index: 50;
+        }
+        
+        #crosshair::before, #crosshair::after {
+            content: ''; position: absolute; background: white;
+        }
+        
+        #crosshair::before { top: 9px; left: 0; width: 20px; height: 2px; }
+        #crosshair::after { top: 0; left: 9px; width: 2px; height: 20px; }
+        
+        #inventory {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 4px; pointer-events: none;
+            padding: 5px; background: rgba(0,0,0,0.3); border-radius: 5px;
+        }
+        
+        .slot {
+            width: 50px; height: 50px; border: 2px solid #000;
+            background: rgba(139, 139, 139, 0.8); display: flex;
+            justify-content: center; align-items: center; color: white;
+            font-weight: bold; font-size: 20px; position: relative;
+            box-shadow: inset -2px -2px 0 rgba(0,0,0,0.5), inset 2px 2px 0 rgba(255,255,255,0.3);
+        }
+        
+        .slot.active { border-color: white; transform: scale(1.1); background: rgba(139, 139, 139, 0.9); box-shadow: 0 0 10px white; z-index: 10; }
+        .slot span { position: absolute; top: 2px; left: 4px; font-size: 12px; text-shadow: 1px 1px 0 #000; }
+        
+        /* 状态指示器 */
+        #status-indicators {
+            position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none;
+        }
+        
+        .status-bar { display: flex; gap: 2px; }
+        
+        .heart, .hunger {
+            width: 20px; height: 20px;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            filter: drop-shadow(1px 1px 0 #000);
+        }
+        
+        .heart { background-color: #ff0000; }
+        .hunger { background-color: #c68642; }
+        .heart.empty, .hunger.empty { background-color: #555; }
+        
+        #block-preview {
+            position: absolute; bottom: 20px; right: 20px; width: 60px; height: 60px;
+            border: 2px solid #000; border-radius: 0; pointer-events: none;
+            box-shadow: inset -2px -2px 0 rgba(0,0,0,0.5), inset 2px 2px 0 rgba(255,255,255,0.3);
+            background: rgba(0,0,0,0.3);
+        }
+        
+        #time-indicator {
+            position: absolute; top: 10px; right: 10px; color: white;
+            font-size: 1.2rem; text-shadow: 2px 2px 0 #3f3f3f; pointer-events: none;
+            background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 5px;
+        }
+        
+        #minimap {
+            position: absolute; top: 50px; left: 10px; width: 150px; height: 150px;
+            background-color: rgba(0, 0, 0, 0.5); border: 2px solid #000;
+            border-radius: 0; pointer-events: none; padding: 5px;
+        }
+        
+        #minimap-canvas { width: 100%; height: 100%; }
+        
+        #notification-container {
+            position: absolute; top: 100px; right: 20px; display: flex;
+            flex-direction: column; gap: 10px; pointer-events: none; z-index: 160;
+        }
+        
+        .notification {
+            background-color: rgba(0, 0, 0, 0.7); color: white; padding: 10px 15px;
+            border-radius: 5px; font-size: 1rem; text-shadow: 1px 1px 0 #3f3f3f;
+            animation: fadeIn 0.3s, fadeOut 0.3s 2.7s; animation-fill-mode: forwards;
+            border-left: 4px solid #5CBF60;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(20px); } }
+        
+        /* 制作和库存菜单 */
+        .crafting-container, .inventory-container {
+            display: flex; flex-direction: column; align-items: center;
+            background-color: rgba(139, 139, 139, 0.8); border: 2px solid #000;
+            border-radius: 0; padding: 20px; margin-bottom: 20px;
+            box-shadow: inset -4px -4px 0 rgba(0,0,0,0.5), inset 4px 4px 0 rgba(255,255,255,0.3);
+        }
+        
+        .crafting-grid, .inventory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 20px; }
+        .inventory-grid { grid-template-columns: repeat(9, 1fr); }
+        
+        .crafting-slot, .inventory-slot {
+            width: 50px; height: 50px; border: 2px solid #000;
+            background-color: rgba(139, 139, 139, 0.8); display: flex;
+            justify-content: center; align-items: center; color: white;
+            font-weight: bold; font-size: 20px; position: relative;
+            box-shadow: inset -2px -2px 0 rgba(0,0,0,0.5), inset 2px 2px 0 rgba(255,255,255,0.3);
+        }
+        
+        .crafting-slot span, .inventory-slot span { position: absolute; top: 2px; left: 4px; font-size: 12px; }
+        
+        .crafting-result { display: flex; align-items: center; gap: 20px; margin-bottom: 20px; }
+        .crafting-arrow { font-size: 2rem; color: white; }
+        
+        .crafting-recipes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 600px; }
+        
+        .recipe-item {
+            width: 100px; height: 100px; background-color: rgba(139, 139, 139, 0.8);
+            border: 2px solid #000; border-radius: 0; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; transition: all 0.3s;
+            box-shadow: inset -2px -2px 0 rgba(0,0,0,0.5), inset 2px 2px 0 rgba(255,255,255,0.3);
+        }
+        
+        .recipe-item:hover { background-color: rgba(155, 155, 155, 0.9); transform: translateY(-5px); border-color: #4CAF50; }
+        .recipe-item h4 { color: white; margin: 5px 0; text-shadow: 1px 1px 0 #3f3f3f; }
+        .recipe-item p { color: #eee; font-size: 0.8rem; margin: 5px 0; text-shadow: 1px 1px 0 #3f3f3f; }
+        
+        .footer { position: absolute; bottom: 20px; color: #888; font-size: 0.8rem; text-shadow: 1px 1px 0 #3f3f3f; }
+    </style>
+</head>
+<body>
+    <!-- 主菜单 -->
+    <div id="main-menu" class="menu">
+        <h1>Make the world open, not closed</h1>
+        <button id="play-button" class="button">Play</button>
+        <button id="settings-button" class="button">Settings</button>
+        <button id="quit-button" class="button">Quit</button>
+        <div class="footer">Version 2.2.0 (High Quality)</div>
+    </div>
+
+    <!-- 加载屏幕 -->
+    <div id="loading-screen" class="menu hidden">
+        <div id="loading-text">Loading World...</div>
+        <div id="loading-bar-container">
+            <div id="loading-bar"></div>
+        </div>
+    </div>
+
+    <!-- 世界选择 -->
+    <div id="world-selection" class="menu hidden">
+        <h2>Select a World</h2>
+        <div class="world-container">
+            <div class="world-card" data-world="forest">
+                <h3>Forest World</h3>
+                <p>A lush forest with tall trees</p>
+            </div>
+            <div class="world-card" data-world="desert">
+                <h3>Desert World</h3>
+                <p>A hot desert with sand dunes</p>
+            </div>
+            <div class="world-card" data-world="mountain">
+                <h3>Mountain World</h3>
+                <p>Tall mountains with snow peaks</p>
+            </div>
+            <div class="world-card" data-world="ocean">
+                <h3>Ocean World</h3>
+                <p>An endless ocean with islands</p>
+            </div>
+            <div class="world-card" data-world="caves">
+                <h3>Caves World</h3>
+                <p>A world with extensive cave systems</p>
+            </div>
+        </div>
+        <button id="back-button" class="button" style="margin-top: 20px;">Back</button>
+    </div>
+
+    <!-- 设置菜单 -->
+    <div id="settings-menu" class="menu hidden">
+        <h2>Settings</h2>
+        <div class="settings-container">
+            <div class="setting-item">
+                <label for="volume-slider">Volume</label>
+                <input type="range" id="volume-slider" min="0" max="100" value="50">
+            </div>
+            <div class="setting-item">
+                <label for="quality-select">Graphics Quality</label>
+                <select id="quality-select">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label for="fov-slider">Field of View</label>
+                <input type="range" id="fov-slider" min="60" max="120" value="75">
+            </div>
+            <div class="setting-item">
+                <label for="fullscreen-checkbox">Fullscreen</label>
+                <input type="checkbox" id="fullscreen-checkbox">
+            </div>
+            <div class="setting-item">
+                <label for="auto-fullscreen-checkbox">Auto Fullscreen</label>
+                <input type="checkbox" id="auto-fullscreen-checkbox" checked>
+            </div>
+            <div class="setting-item">
+                <label for="shadows-checkbox">Enable Shadows</label>
+                <input type="checkbox" id="shadows-checkbox" checked>
+            </div>
+            <div class="setting-item">
+                <label for="day-night-cycle-checkbox">Day/Night Cycle</label>
+                <input type="checkbox" id="day-night-cycle-checkbox" checked>
+            </div>
+            <div class="setting-item">
+                <label for="render-distance-slider">Render Distance</label>
+                <input type="range" id="render-distance-slider" min="20" max="100" value="50">
+            </div>
+            <div class="setting-item">
+                <label for="minimap-checkbox">Show Mini-map</label>
+                <input type="checkbox" id="minimap-checkbox" checked>
+            </div>
+        </div>
+        <button id="save-settings-button" class="button">Save Settings</button>
+        <button id="back-settings-button" class="button">Back</button>
+    </div>
+
+    <!-- 暂停菜单 -->
+    <div id="pause-menu" class="menu hidden">
+        <h2>Game Paused</h2>
+        <button id="resume-button" class="button">Resume</button>
+        <button id="save-button" class="button">Save Game</button>
+        <button id="settings-pause-button" class="button">Settings</button>
+        <button id="inventory-pause-button" class="button">Inventory</button>
+        <button id="crafting-pause-button" class="button">Crafting</button>
+        <button id="exit-button" class="button">Exit to Menu</button>
+    </div>
+
+    <!-- 制作菜单 -->
+    <div id="crafting-menu" class="menu hidden">
+        <h2>Crafting</h2>
+        <div class="crafting-container">
+            <div class="crafting-grid">
+                <div class="crafting-slot" id="craft-slot-0"></div>
+                <div class="crafting-slot" id="craft-slot-1"></div>
+                <div class="crafting-slot" id="craft-slot-2"></div>
+                <div class="crafting-slot" id="craft-slot-3"></div>
+                <div class="crafting-slot" id="craft-slot-4"></div>
+                <div class="crafting-slot" id="craft-slot-5"></div>
+                <div class="crafting-slot" id="craft-slot-6"></div>
+                <div class="crafting-slot" id="craft-slot-7"></div>
+                <div class="crafting-slot" id="craft-slot-8"></div>
+            </div>
+            <div class="crafting-result">
+                <div class="crafting-arrow">→</div>
+                <div class="crafting-slot" id="craft-result"></div>
+            </div>
+        </div>
+        <div class="crafting-recipes">
+            <div class="recipe-item" data-recipe="planks">
+                <h4>Planks</h4>
+                <p>Wood → 4 Planks</p>
+            </div>
+            <div class="recipe-item" data-recipe="sticks">
+                <h4>Sticks</h4>
+                <p>2 Planks → 4 Sticks</p>
+            </div>
+            <div class="recipe-item" data-recipe="workbench">
+                <h4>Workbench</h4>
+                <p>4 Planks → Workbench</p>
+            </div>
+            <div class="recipe-item" data-recipe="stone-bricks">
+                <h4>Stone Bricks</h4>
+                <p>4 Stone → 4 Stone Bricks</p>
+            </div>
+            <div class="recipe-item" data-recipe="glass">
+                <h4>Glass</h4>
+                <p>Sand → Glass</p>
+            </div>
+        </div>
+        <button id="close-crafting-button" class="button" style="margin-top: 20px;">Close</button>
+    </div>
+
+    <!-- 库存菜单 -->
+    <div id="inventory-menu" class="menu hidden">
+        <h2>Inventory</h2>
+        <div class="inventory-container">
+            <div class="inventory-grid" id="inventory-grid">
+                <!-- 库存槽位将由JavaScript生成 -->
+            </div>
+        </div>
+        <button id="close-inventory-button" class="button" style="margin-top: 20px;">Close</button>
+    </div>
+
+    <!-- 游戏UI -->
+    <div id="ui">
+        <div>WASD to Move | SPACE to Jump</div>
+        <div>Click to Lock Mouse</div>
+        <div>Left Click: Break | Right Click: Place</div>
+        <div>1-9: Select Block | E: Inventory | C: Crafting</div>
+        <div>ESC: Pause Game</div>
+    </div>
+
+    <div id="crosshair"></div>
+    
+    <div id="inventory">
+        <div class="slot active" id="slot0"><span>1</span></div>
+        <div class="slot" id="slot1"><span>2</span></div>
+        <div class="slot" id="slot2"><span>3</span></div>
+        <div class="slot" id="slot3"><span>4</span></div>
+        <div class="slot" id="slot4"><span>5</span></div>
+        <div class="slot" id="slot5"><span>6</span></div>
+        <div class="slot" id="slot6"><span>7</span></div>
+        <div class="slot" id="slot7"><span>8</span></div>
+        <div class="slot" id="slot8"><span>9</span></div>
+    </div>
+    
+    <div id="time-indicator">Day</div>
+    
+    <div id="status-indicators">
+        <div id="health-container" class="status-bar">
+            <div class="heart"></div>
+            <div class="heart"></div>
+            <div class="heart"></div>
+            <div class="heart"></div>
+            <div class="heart"></div>
+            <div class="heart"></div>
+            <div class="heart"></div>
+            <div class="heart"></div>
+            <div class="heart"></div>
+            <div class="heart"></div>
+        </div>
+        <div id="hunger-container" class="status-bar">
+            <div class="hunger"></div>
+            <div class="hunger"></div>
+            <div class="hunger"></div>
+            <div class="hunger"></div>
+            <div class="hunger"></div>
+            <div class="hunger"></div>
+            <div class="hunger"></div>
+            <div class="hunger"></div>
+            <div class="hunger"></div>
+            <div class="hunger"></div>
+        </div>
+    </div>
+    
+    <div id="block-preview"></div>
+    
+    <div id="minimap">
+        <canvas id="minimap-canvas"></canvas>
+    </div>
+    
+    <div id="notification-container"></div>
+    
+    <!-- Import Map for Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+
+        // --- 游戏配置 ---
+        const WORLD_SIZE = 40; // 世界大小 40x40
+        const CHUNK_HEIGHT = 16;
+        const BLOCK_SIZE = 1;
+        
+        // --- 方块类型 ---
+        const BLOCKS = {
+            AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, WOOD: 4, LEAVES: 5,
+            BEDROCK: 6, SAND: 7, SNOW: 8, WATER: 9, PLANKS: 10,
+            STICKS: 11, WORKBENCH: 12, STONE_BRICKS: 13, GLASS: 14,
+            COAL_ORE: 15, IRON_ORE: 16, GOLD_ORE: 17, DIAMOND_ORE: 18, TORCH: 19
+        };
+
+        const BLOCK_COLORS = {
+            [BLOCKS.GRASS]: '#567d46', [BLOCKS.DIRT]: '#5d4037', [BLOCKS.STONE]: '#757575',
+            [BLOCKS.WOOD]: '#4e342e', [BLOCKS.LEAVES]: '#2e7d32', [BLOCKS.BEDROCK]: '#212121',
+            [BLOCKS.SAND]: '#e6c288', [BLOCKS.SNOW]: '#f5f5f5', [BLOCKS.WATER]: '#4dabf7',
+            [BLOCKS.PLANKS]: '#8d6e63', [BLOCKS.STICKS]: '#5d4037', [BLOCKS.WORKBENCH]: '#8d6e63',
+            [BLOCKS.STONE_BRICKS]: '#9e9e9e', [BLOCKS.GLASS]: '#b3e5fc', [BLOCKS.COAL_ORE]: '#424242',
+            [BLOCKS.IRON_ORE]: '#d7ccc8', [BLOCKS.GOLD_ORE]: '#ffecb3', [BLOCKS.DIAMOND_ORE]: '#b2ebf2',
+            [BLOCKS.TORCH]: '#ffcc80'
+        };
+
+        // --- 改进的程序化生成纹理 ---
+        function createTexture(color) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            
+            // 基础颜色
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, 64, 64);
+            
+            // 添加噪点以获得像素外观 - 增加了噪点数量
+            for (let i = 0; i < 600; i++) {
+                const shade = Math.random() > 0.5 ? 255 : 0;
+                ctx.fillStyle = `rgba(${shade},${shade},${shade},${Math.random() * 0.15})`;
+                const x = Math.floor(Math.random() * 64);
+                const y = Math.floor(Math.random() * 64);
+                const s = Math.floor(Math.random() * 3) + 1;
+                ctx.fillRect(x, y, s, s);
+            }
+            
+            // 边框
+            ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(0,0,64,64);
+            
+            // 添加一些随机线条增加纹理细节
+            for (let i = 0; i < 5; i++) {
+                ctx.strokeStyle = `rgba(0,0,0,${Math.random() * 0.1})`;
+                ctx.lineWidth = Math.random() * 2;
+                ctx.beginPath();
+                ctx.moveTo(Math.random() * 64, Math.random() * 64);
+                ctx.lineTo(Math.random() * 64, Math.random() * 64);
+                ctx.stroke();
+            }
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.magFilter = THREE.NearestFilter; // 保持像素清晰
+            texture.minFilter = THREE.NearestFilter;
+            return texture;
+        }
+
+        const textures = {};
+        for (const [type, color] of Object.entries(BLOCK_COLORS)) {
+            textures[type] = createTexture(color);
+        }
+
+        // --- 场景设置 ---
+        const scene = new THREE.Scene();
+        
+        // 使用雾效来平滑远处的方块
+        scene.fog = new THREE.Fog(0x87CEEB, 10, 60);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap; // 改进的阴影
+        document.body.appendChild(renderer.domElement);
+
+        // --- 改进的灯光 ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4); // 降低环境光
+        scene.add(ambientLight);
+
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6);
+        hemiLight.position.set(0, 200, 0);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(50, 100, 50);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 500;
+        dirLight.shadow.bias = -0.0005;
+        scene.add(dirLight);
+
+        // --- 天空盒 (Shader) ---
+        const vertexShader = `
+            varying vec3 vWorldPosition;
+            void main() {
+                vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+                vWorldPosition = worldPosition.xyz;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `;
+        const fragmentShader = `
+            uniform vec3 topColor;
+            uniform vec3 bottomColor;
+            uniform float offset;
+            uniform float exponent;
+            varying vec3 vWorldPosition;
+            void main() {
+                float h = normalize(vWorldPosition + offset).y;
+                gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h, 0.0), exponent), 0.0)), 1.0);
+            }
+        `;
+        const uniforms = {
+            topColor: { value: new THREE.Color(0x0077ff) },
+            bottomColor: { value: new THREE.Color(0xffffff) },
+            offset: { value: 33 },
+            exponent: { value: 0.6 }
+        };
+        const skyGeo = new THREE.SphereGeometry(400, 32, 32);
+        const skyMat = new THREE.ShaderMaterial({
+            vertexShader,
+            fragmentShader,
+            uniforms,
+            side: THREE.BackSide
+        });
+        const sky = new THREE.Mesh(skyGeo, skyMat);
+        scene.add(sky);
+
+        // --- 世界生成 ---
+        const worldData = {}; 
+        const geometry = new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+        const materialCache = {}; 
+
+        function getMaterial(type) {
+            if (!materialCache[type]) {
+                // 使用 MeshStandardMaterial 获得更好的光照反应
+                if (type === BLOCKS.WATER) {
+                    materialCache[type] = new THREE.MeshPhysicalMaterial({
+                        color: 0x4dabf7,
+                        transparent: true,
+                        opacity: 0.7,
+                        roughness: 0.1,
+                        metalness: 0.1,
+                        reflectivity: 0.9,
+                        clearcoat: 1.0,
+                        clearcoatRoughness: 0.1
+                    });
+                } else if (type === BLOCKS.GLASS) {
+                    materialCache[type] = new THREE.MeshPhysicalMaterial({
+                        color: 0xb3e5fc,
+                        transparent: true,
+                        opacity: 0.5,
+                        roughness: 0.0,
+                        metalness: 0.0,
+                        reflectivity: 0.9,
+                        clearcoat: 1.0,
+                        clearcoatRoughness: 0.1
+                    });
+                } else if (type === BLOCKS.LEAVES) {
+                    materialCache[type] = new THREE.MeshStandardMaterial({ 
+                        map: textures[type],
+                        transparent: true,
+                        opacity: 0.9,
+                        side: THREE.DoubleSide,
+                        roughness: 0.8
+                    });
+                } else {
+                    materialCache[type] = new THREE.MeshStandardMaterial({ 
+                        map: textures[type],
+                        roughness: 0.8,
+                        metalness: 0.0
+                    });
+                }
+            }
+            return materialCache[type];
+        }
+
+        const blocksGroup = new THREE.Group();
+        scene.add(blocksGroup);
+
+        function addBlock(x, y, z, type) {
+            const key = `${x},${y},${z}`;
+            if (worldData[key]) return; 
+
+            const mesh = new THREE.Mesh(geometry, getMaterial(type));
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.userData = { isBlock: true, x, y, z };
+            
+            blocksGroup.add(mesh);
+            worldData[key] = { mesh, type };
+        }
+
+        function removeBlock(mesh) {
+            const { x, y, z } = mesh.userData;
+            const key = `${x},${y},${z}`;
+            
+            blocksGroup.remove(mesh);
+            delete worldData[key];
+        }
+
+        function initWorld(worldType = 'forest') {
+            // 清除现有世界
+            while(blocksGroup.children.length > 0){ 
+                blocksGroup.remove(blocksGroup.children[0]); 
+            }
+            for (const key in worldData) {
+                delete worldData[key];
+            }
+            
+            let waterLevel = 3;
+            let treeChance = 0.02;
+            let heightMultiplier = 1;
+            let caveChance = 0;
+            let oreChance = 0;
+            
+            if (worldType === 'desert') {
+                waterLevel = 0;
+                treeChance = 0;
+                heightMultiplier = 0.5;
+                oreChance = 0.02;
+            } else if (worldType === 'mountain') {
+                waterLevel = 5;
+                treeChance = 0.01;
+                heightMultiplier = 2;
+                oreChance = 0.05;
+            } else if (worldType === 'ocean') {
+                waterLevel = 8;
+                treeChance = 0.005;
+                heightMultiplier = 0.3;
+                oreChance = 0.03;
+            } else if (worldType === 'caves') {
+                waterLevel = 3;
+                treeChance = 0.01;
+                heightMultiplier = 1;
+                caveChance = 0.1;
+                oreChance = 0.08;
+            }
+            
+            for (let x = -WORLD_SIZE/2; x < WORLD_SIZE/2; x++) {
+                for (let z = -WORLD_SIZE/2; z < WORLD_SIZE/2; z++) {
+                    const h = Math.floor(Math.sin(x/5 * heightMultiplier) * 2 * heightMultiplier + Math.cos(z/5 * heightMultiplier) * 2 * heightMultiplier) + 5;
+                    
+                    for (let y = 0; y <= h; y++) {
+                        let type = BLOCKS.STONE;
+                        if (y === h) {
+                            if (worldType === 'desert') type = BLOCKS.SAND;
+                            else if (worldType === 'mountain' && h > 8) type = BLOCKS.SNOW;
+                            else type = BLOCKS.GRASS;
+                        }
+                        else if (y > h - 3) {
+                            if (worldType === 'desert') type = BLOCKS.SAND;
+                            else type = BLOCKS.DIRT;
+                        }
+                        else if (y === 0) type = BLOCKS.BEDROCK;
+                        
+                        if (caveChance > 0 && y > 1 && y < h - 2 && Math.random() < caveChance) {
+                            continue; 
+                        }
+                        
+                        if (oreChance > 0 && y > 1 && y < h - 1 && Math.random() < oreChance) {
+                            const oreRoll = Math.random();
+                            if (oreRoll < 0.6) type = BLOCKS.COAL_ORE;
+                            else if (oreRoll < 0.8) type = BLOCKS.IRON_ORE;
+                            else if (oreRoll < 0.95) type = BLOCKS.GOLD_ORE;
+                            else type = BLOCKS.DIAMOND_ORE;
+                        }
+                        
+                        addBlock(x, y, z, type);
+                    }
+                    
+                    if (h < waterLevel) {
+                        for (let y = h + 1; y <= waterLevel; y++) {
+                            addBlock(x, y, z, BLOCKS.WATER);
+                        }
+                    }
+
+                    if (treeChance > 0 && x > -15 && x < 15 && z > -15 && z < 15 && Math.random() < treeChance) {
+                        createTree(x, h + 1, z, worldType);
+                    }
+                }
+            }
+            
+            for (let i = 0; i < 5; i++) {
+                const x = Math.floor(Math.random() * 10) - 5;
+                const z = Math.floor(Math.random() * 10) - 5;
+                const y = getHighestBlockAt(x, z) + 1;
+                addBlock(x, y, z, BLOCKS.TORCH);
+            }
+        }
+        
+        function getHighestBlockAt(x, z) {
+            for (let y = CHUNK_HEIGHT; y >= 0; y--) {
+                const key = `${x},${y},${z}`;
+                if (worldData[key]) {
+                    return y;
+                }
+            }
+            return 0;
+        }
+
+        function createTree(x, y, z, worldType) {
+            const height = 4 + Math.floor(Math.random() * 2);
+            for (let i = 0; i < height; i++) {
+                addBlock(x, y + i, z, BLOCKS.WOOD);
+            }
+            for (let lx = x - 2; lx <= x + 2; lx++) {
+                for (let ly = y + height - 2; ly <= y + height; ly++) {
+                    for (let lz = z - 2; lz <= z + 2; lz++) {
+                        if (Math.abs(lx - x) + Math.abs(ly - (y + height)) + Math.abs(lz - z) <= 3) {
+                            if (!worldData[`${lx},${ly},${lz}`]) {
+                                addBlock(lx, ly, lz, BLOCKS.LEAVES);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- 玩家与控制 ---
+        const controls = new PointerLockControls(camera, document.body);
+        
+        const player = {
+            velocity: new THREE.Vector3(),
+            direction: new THREE.Vector3(),
+            onGround: false,
+            canJump: false,
+            health: 10,
+            hunger: 10
+        };
+
+        const moveState = { forward: false, backward: false, left: false, right: false };
+        let selectedBlockType = BLOCKS.GRASS;
+        
+        const inventory = {
+            slots: new Array(36).fill(null),
+            selectedSlot: 0
+        };
+        
+        for (let i = 0; i < 9; i++) {
+            inventory.slots[i] = {
+                type: i + 1,
+                count: 64
+            };
+        }
+
+        // UI元素
+        const mainMenu = document.getElementById('main-menu');
+        const loadingScreen = document.getElementById('loading-screen');
+        const worldSelection = document.getElementById('world-selection');
+        const pauseMenu = document.getElementById('pause-menu');
+        const settingsMenu = document.getElementById('settings-menu');
+        const craftingMenu = document.getElementById('crafting-menu');
+        const inventoryMenu = document.getElementById('inventory-menu');
+        const loadingBar = document.getElementById('loading-bar');
+        const timeIndicator = document.getElementById('time-indicator');
+        const healthContainer = document.getElementById('health-container');
+        const hungerContainer = document.getElementById('hunger-container');
+        const blockPreview = document.getElementById('block-preview');
+        const minimap = document.getElementById('minimap');
+        const minimapCanvas = document.getElementById('minimap-canvas');
+        const minimapCtx = minimapCanvas.getContext('2d');
+        const notificationContainer = document.getElementById('notification-container');
+        
+        // --- 方块选择高亮 ---
+        const highlightGeometry = new THREE.BoxGeometry(1.01, 1.01, 1.01);
+        const highlightMaterial = new THREE.LineBasicMaterial({ color: 0x000000, linewidth: 2 });
+        const highlightEdges = new THREE.EdgesGeometry(highlightGeometry);
+        const highlightMesh = new THREE.LineSegments(highlightEdges, highlightMaterial);
+        highlightMesh.visible = false;
+        scene.add(highlightMesh);
+        
+        function updateHighlight() {
+            const raycaster = new THREE.Raycaster();
+            const center = new THREE.Vector2(0, 0);
+            raycaster.setFromCamera(center, camera);
+            const intersects = raycaster.intersectObjects(blocksGroup.children);
+
+            if (intersects.length > 0 && intersects[0].distance < 6) {
+                const intersect = intersects[0];
+                highlightMesh.position.copy(intersect.object.position);
+                highlightMesh.visible = true;
+            } else {
+                highlightMesh.visible = false;
+            }
+        }
+        
+        // 昼夜循环
+        let gameTime = 0;
+        let dayNightCycleEnabled = true;
+        const dayDuration = 120; 
+        
+        function updateDayNightCycle(delta) {
+            if (!dayNightCycleEnabled) return;
+            
+            gameTime += delta;
+            const dayProgress = (gameTime % dayDuration) / dayDuration;
+            
+            let topColor, bottomColor;
+            let lightIntensity;
+            let timeText;
+            let fogColor;
+            
+            if (dayProgress < 0.25) { 
+                const t = dayProgress / 0.25;
+                topColor = new THREE.Color().lerpColors(
+                    new THREE.Color(0x000011), 
+                    new THREE.Color(0x0077ff), 
+                    t
+                );
+                bottomColor = new THREE.Color().lerpColors(
+                    new THREE.Color(0x000011), 
+                    new THREE.Color(0xffffff), 
+                    t
+                );
+                fogColor = new THREE.Color().lerpColors(
+                    new THREE.Color(0x000011),
+                    new THREE.Color(0x87CEEB),
+                    t
+                );
+                lightIntensity = 0.3 + t * 0.5;
+                timeText = "Morning";
+            } else if (dayProgress < 0.5) { 
+                topColor = new THREE.Color(0x0077ff); 
+                bottomColor = new THREE.Color(0xffffff); 
+                fogColor = new THREE.Color(0x87CEEB);
+                lightIntensity = 0.8;
+                timeText = "Day";
+            } else if (dayProgress < 0.75) { 
+                const t = (dayProgress - 0.5) / 0.25;
+                topColor = new THREE.Color().lerpColors(
+                    new THREE.Color(0x0077ff), 
+                    new THREE.Color(0xff5500), 
+                    t
+                );
+                bottomColor = new THREE.Color().lerpColors(
+                    new THREE.Color(0xffffff), 
+                    new THREE.Color(0xffaa00), 
+                    t
+                );
+                fogColor = new THREE.Color().lerpColors(
+                    new THREE.Color(0x87CEEB),
+                    new THREE.Color(0xff7f50),
+                    t
+                );
+                lightIntensity = 0.8 - t * 0.5;
+                timeText = "Evening";
+            } else { 
+                const t = (dayProgress - 0.75) / 0.25;
+                topColor = new THREE.Color().lerpColors(
+                    new THREE.Color(0xff5500), 
+                    new THREE.Color(0x000011), 
+                    t
+                );
+                bottomColor = new THREE.Color().lerpColors(
+                    new THREE.Color(0xffaa00), 
+                    new THREE.Color(0x000011), 
+                    t
+                );
+                fogColor = new THREE.Color().lerpColors(
+                    new THREE.Color(0xff7f50),
+                    new THREE.Color(0x1a1a2e),
+                    t
+                );
+                lightIntensity = 0.3 - t * 0.2;
+                timeText = "Night";
+            }
+            
+            skyMat.uniforms.topColor.value = topColor;
+            skyMat.uniforms.bottomColor.value = bottomColor;
+            scene.fog.color = fogColor;
+            dirLight.intensity = lightIntensity;
+            timeIndicator.textContent = timeText;
+        }
+        
+        function updateHealthUI() {
+            const hearts = healthContainer.querySelectorAll('.heart');
+            hearts.forEach((heart, index) => {
+                if (index < player.health) {
+                    heart.classList.remove('empty');
+                } else {
+                    heart.classList.add('empty');
+                }
+            });
+        }
+        
+        function updateHungerUI() {
+            const hungerBars = hungerContainer.querySelectorAll('.hunger');
+            hungerBars.forEach((bar, index) => {
+                if (index < player.hunger) {
+                    bar.classList.remove('empty');
+                } else {
+                    bar.classList.add('empty');
+                }
+            });
+        }
+        
+        function updateBlockPreview() {
+            blockPreview.style.backgroundColor = BLOCK_COLORS[selectedBlockType];
+        }
+        
+        function initInventoryGrid() {
+            const inventoryGrid = document.getElementById('inventory-grid');
+            inventoryGrid.innerHTML = '';
+            
+            for (let i = 0; i < 36; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'inventory-slot';
+                slot.id = `inv-slot-${i}`;
+                
+                const span = document.createElement('span');
+                span.textContent = i + 1;
+                slot.appendChild(span);
+                
+                inventoryGrid.appendChild(slot);
+            }
+            
+            updateInventoryUI();
+        }
+        
+        function updateInventoryUI() {
+            for (let i = 0; i < 36; i++) {
+                const slot = document.getElementById(`inv-slot-${i}`);
+                const item = inventory.slots[i];
+                
+                if (item) {
+                    slot.style.backgroundColor = BLOCK_COLORS[item.type];
+                    slot.textContent = item.count > 1 ? item.count : '';
+                } else {
+                    slot.style.backgroundColor = 'rgba(0, 0, 0, 0.3)';
+                    slot.textContent = '';
+                }
+            }
+            
+            for (let i = 0; i < 9; i++) {
+                const slot = document.getElementById(`slot${i}`);
+                const item = inventory.slots[i];
+                
+                if (item) {
+                    slot.style.backgroundColor = BLOCK_COLORS[item.type];
+                } else {
+                    slot.style.backgroundColor = 'rgba(0, 0, 0, 0.2)';
+                }
+            }
+        }
+        
+        const craftingRecipes = {
+            'planks': {
+                ingredients: [{ type: BLOCKS.WOOD, count: 1 }],
+                result: { type: BLOCKS.PLANKS, count: 4 }
+            },
+            'sticks': {
+                ingredients: [{ type: BLOCKS.PLANKS, count: 2 }],
+                result: { type: BLOCKS.STICKS, count: 4 }
+            },
+            'workbench': {
+                ingredients: [{ type: BLOCKS.PLANKS, count: 4 }],
+                result: { type: BLOCKS.WORKBENCH, count: 1 }
+            },
+            'stone-bricks': {
+                ingredients: [{ type: BLOCKS.STONE, count: 4 }],
+                result: { type: BLOCKS.STONE_BRICKS, count: 4 }
+            },
+            'glass': {
+                ingredients: [{ type: BLOCKS.SAND, count: 1 }],
+                result: { type: BLOCKS.GLASS, count: 1 }
+            }
+        };
+        
+        function craftItem(recipeName) {
+            const recipe = craftingRecipes[recipeName];
+            if (!recipe) return;
+            
+            let hasIngredients = true;
+            for (const ingredient of recipe.ingredients) {
+                let found = false;
+                for (let i = 0; i < inventory.slots.length; i++) {
+                    const slot = inventory.slots[i];
+                    if (slot && slot.type === ingredient.type && slot.count >= ingredient.count) {
+                        found = true;
+                        break;
+                    }
+                }
+                
+                if (!found) {
+                    hasIngredients = false;
+                    break;
+                }
+            }
+            
+            if (!hasIngredients) {
+                showNotification("You don't have the required ingredients!");
+                return;
+            }
+            
+            for (const ingredient of recipe.ingredients) {
+                let remaining = ingredient.count;
+                for (let i = 0; i < inventory.slots.length && remaining > 0; i++) {
+                    const slot = inventory.slots[i];
+                    if (slot && slot.type === ingredient.type) {
+                        const toRemove = Math.min(slot.count, remaining);
+                        slot.count -= toRemove;
+                        remaining -= toRemove;
+                        
+                        if (slot.count <= 0) {
+                            inventory.slots[i] = null;
+                        }
+                    }
+                }
+            }
+            
+            addToInventory(recipe.result.type, recipe.result.count);
+            
+            updateInventoryUI();
+            showNotification(`Crafted ${recipe.result.count} ${getBlockName(recipe.result.type)}!`);
+        }
+        
+        function addToInventory(type, count) {
+            for (let i = 0; i < inventory.slots.length; i++) {
+                const slot = inventory.slots[i];
+                if (slot && slot.type === type) {
+                    slot.count += count;
+                    return;
+                }
+            }
+            
+            for (let i = 0; i < inventory.slots.length; i++) {
+                if (!inventory.slots[i]) {
+                    inventory.slots[i] = { type, count };
+                    return;
+                }
+            }
+            
+            showNotification("Inventory is full!");
+        }
+        
+        function getBlockName(type) {
+            for (const [name, value] of Object.entries(BLOCKS)) {
+                if (value === type) {
+                    return name.replace('_', ' ').toLowerCase();
+                }
+            }
+            return 'unknown';
+        }
+        
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            notificationContainer.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        function updateMinimap() {
+            if (!settings.showMinimap) {
+                minimap.style.display = 'none';
+                return;
+            }
+            
+            minimap.style.display = 'block';
+            minimapCanvas.width = 150;
+            minimapCanvas.height = 150;
+            
+            minimapCtx.fillStyle = '#000';
+            minimapCtx.fillRect(0, 0, 150, 150);
+            
+            const playerX = camera.position.x;
+            const playerZ = camera.position.z;
+            
+            const range = 20; 
+            const blockSize = 150 / (range * 2);
+            
+            for (let x = -range; x <= range; x++) {
+                for (let z = -range; z <= range; z++) {
+                    const worldX = Math.round(playerX + x);
+                    const worldZ = Math.round(playerZ + z);
+                    
+                    let blockType = null;
+                    for (let y = CHUNK_HEIGHT; y >= 0; y--) {
+                        const key = `${worldX},${y},${worldZ}`;
+                        if (worldData[key]) {
+                            blockType = worldData[key].type;
+                            break;
+                        }
+                    }
+                    
+                    if (blockType !== null) {
+                        minimapCtx.fillStyle = BLOCK_COLORS[blockType];
+                        minimapCtx.fillRect(
+                            (x + range) * blockSize,
+                            (z + range) * blockSize,
+                            blockSize,
+                            blockSize
+                        );
+                    }
+                }
+            }
+            
+            minimapCtx.fillStyle = '#fff';
+            minimapCtx.beginPath();
+            minimapCtx.arc(75, 75, 3, 0, Math.PI * 2);
+            minimapCtx.fill();
+        }
+        
+        const settings = {
+            volume: 50,
+            quality: 'medium',
+            fov: 75,
+            fullscreen: false,
+            autoFullscreen: true,
+            shadows: true,
+            dayNightCycle: true,
+            renderDistance: 50,
+            showMinimap: true
+        };
+        
+        document.getElementById('play-button').addEventListener('click', () => {
+            mainMenu.classList.add('hidden');
+            worldSelection.classList.remove('hidden');
+        });
+        
+        document.getElementById('settings-button').addEventListener('click', () => {
+            mainMenu.classList.add('hidden');
+            settingsMenu.classList.remove('hidden');
+        });
+        
+        document.getElementById('quit-button').addEventListener('click', () => {
+            if (confirm('Are you sure you want to quit?')) {
+                window.close();
+            }
+        });
+        
+        document.getElementById('save-settings-button').addEventListener('click', () => {
+            settings.volume = document.getElementById('volume-slider').value;
+            settings.quality = document.getElementById('quality-select').value;
+            settings.fov = document.getElementById('fov-slider').value;
+            settings.fullscreen = document.getElementById('fullscreen-checkbox').checked;
+            settings.autoFullscreen = document.getElementById('auto-fullscreen-checkbox').checked;
+            settings.shadows = document.getElementById('shadows-checkbox').checked;
+            settings.dayNightCycle = document.getElementById('day-night-cycle-checkbox').checked;
+            settings.renderDistance = document.getElementById('render-distance-slider').value;
+            settings.showMinimap = document.getElementById('minimap-checkbox').checked;
+            
+            camera.fov = parseInt(settings.fov);
+            camera.updateProjectionMatrix();
+            renderer.shadowMap.enabled = settings.shadows;
+            dayNightCycleEnabled = settings.dayNightCycle;
+            
+            localStorage.setItem('gameSettings', JSON.stringify(settings));
+            
+            showNotification('Settings saved!');
+        });
+        
+        document.getElementById('back-settings-button').addEventListener('click', () => {
+            settingsMenu.classList.add('hidden');
+            mainMenu.classList.remove('hidden');
+        });
+        
+        function loadSettings() {
+            const savedSettings = localStorage.getItem('gameSettings');
+            if (savedSettings) {
+                const loadedSettings = JSON.parse(savedSettings);
+                Object.assign(settings, loadedSettings);
+                
+                document.getElementById('volume-slider').value = settings.volume;
+                document.getElementById('quality-select').value = settings.quality;
+                document.getElementById('fov-slider').value = settings.fov;
+                document.getElementById('fullscreen-checkbox').checked = settings.fullscreen;
+                document.getElementById('auto-fullscreen-checkbox').checked = settings.autoFullscreen;
+                document.getElementById('shadows-checkbox').checked = settings.shadows;
+                document.getElementById('day-night-cycle-checkbox').checked = settings.dayNightCycle;
+                document.getElementById('render-distance-slider').value = settings.renderDistance;
+                document.getElementById('minimap-checkbox').checked = settings.showMinimap;
+                
+                camera.fov = parseInt(settings.fov);
+                camera.updateProjectionMatrix();
+                renderer.shadowMap.enabled = settings.shadows;
+                dayNightCycleEnabled = settings.dayNightCycle;
+            }
+        }
+        
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) { 
+                    document.documentElement.webkitRequestFullscreen();
+                } else if (document.documentElement.msRequestFullscreen) { 
+                    document.documentElement.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) { 
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) { 
+                    document.documentElement.msExitFullscreen();
+                }
+            }
+        }
+        
+        document.querySelectorAll('.world-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const worldType = card.getAttribute('data-world');
+                loadWorld(worldType);
+            });
+        });
+        
+        document.getElementById('back-button').addEventListener('click', () => {
+            worldSelection.classList.add('hidden');
+            mainMenu.classList.remove('hidden');
+        });
+        
+        function loadWorld(worldType) {
+            worldSelection.classList.add('hidden');
+            loadingScreen.classList.remove('hidden');
+            
+            const savedSettings = localStorage.getItem('gameSettings');
+            const autoFullscreen = savedSettings ? JSON.parse(savedSettings).autoFullscreen : true;
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                loadingBar.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loadingScreen.classList.add('hidden');
+                        initWorld(worldType);
+                        camera.position.set(0, 10, 0); 
+                        controls.lock();
+                        
+                        if (autoFullscreen) {
+                            toggleFullscreen();
+                        }
+                        
+                        showNotification(`Welcome to ${worldType} world!`);
+                    }, 500);
+                }
+            }, 50);
+        }
+        
+        document.getElementById('resume-button').addEventListener('click', () => {
+            pauseMenu.classList.add('hidden');
+            controls.lock();
+        });
+        
+        document.getElementById('save-button').addEventListener('click', () => {
+            showNotification('Game saved!');
+        });
+        
+        document.getElementById('settings-pause-button').addEventListener('click', () => {
+            pauseMenu.classList.add('hidden');
+            settingsMenu.classList.remove('hidden');
+        });
+        
+        document.getElementById('inventory-pause-button').addEventListener('click', () => {
+            pauseMenu.classList.add('hidden');
+            inventoryMenu.classList.remove('hidden');
+            updateInventoryUI();
+        });
+        
+        document.getElementById('crafting-pause-button').addEventListener('click', () => {
+            pauseMenu.classList.add('hidden');
+            craftingMenu.classList.remove('hidden');
+        });
+        
+        document.getElementById('exit-button').addEventListener('click', () => {
+            pauseMenu.classList.add('hidden');
+            controls.unlock();
+            mainMenu.classList.remove('hidden');
+        });
+        
+        document.querySelectorAll('.recipe-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const recipeName = item.getAttribute('data-recipe');
+                craftItem(recipeName);
+            });
+        });
+        
+        document.getElementById('close-crafting-button').addEventListener('click', () => {
+            craftingMenu.classList.add('hidden');
+            pauseMenu.classList.remove('hidden');
+        });
+        
+        document.getElementById('close-inventory-button').addEventListener('click', () => {
+            inventoryMenu.classList.add('hidden');
+            pauseMenu.classList.remove('hidden');
+        });
+        
+        const onKeyDown = function (event) {
+            switch (event.code) {
+                case 'ArrowUp':
+                case 'KeyW': moveState.forward = true; break;
+                case 'ArrowLeft':
+                case 'KeyA': moveState.left = true; break;
+                case 'ArrowDown':
+                case 'KeyS': moveState.backward = true; break;
+                case 'ArrowRight':
+                case 'KeyD': moveState.right = true; break;
+                case 'Space': 
+                    if (player.onGround) {
+                        player.velocity.y += 12; 
+                        player.onGround = false;
+                    }
+                    break;
+                case 'Escape':
+                    if (controls.isLocked) {
+                        controls.unlock();
+                        pauseMenu.classList.remove('hidden');
+                    } else if (!pauseMenu.classList.contains('hidden')) {
+                        pauseMenu.classList.add('hidden');
+                    }
+                    break;
+                case 'KeyE':
+                    if (controls.isLocked) {
+                        controls.unlock();
+                        inventoryMenu.classList.remove('hidden');
+                        updateInventoryUI();
+                    } else if (!inventoryMenu.classList.contains('hidden')) {
+                        inventoryMenu.classList.add('hidden');
+                        controls.lock();
+                    }
+                    break;
+                case 'KeyC':
+                    if (controls.isLocked) {
+                        controls.unlock();
+                        craftingMenu.classList.remove('hidden');
+                    } else if (!craftingMenu.classList.contains('hidden')) {
+                        craftingMenu.classList.add('hidden');
+                        controls.lock();
+                    }
+                    break;
+                case 'Digit1': selectSlot(0); break;
+                case 'Digit2': selectSlot(1); break;
+                case 'Digit3': selectSlot(2); break;
+                case 'Digit4': selectSlot(3); break;
+                case 'Digit5': selectSlot(4); break;
+                case 'Digit6': selectSlot(5); break;
+                case 'Digit7': selectSlot(6); break;
+                case 'Digit8': selectSlot(7); break;
+                case 'Digit9': selectSlot(8); break;
+            }
+        };
+
+        const onKeyUp = function (event) {
+            switch (event.code) {
+                case 'ArrowUp':
+                case 'KeyW': moveState.forward = false; break;
+                case 'ArrowLeft':
+                case 'KeyA': moveState.left = false; break;
+                case 'ArrowDown':
+                case 'KeyS': moveState.backward = false; break;
+                case 'ArrowRight':
+                case 'KeyD': moveState.right = false; break;
+            }
+        };
+
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('keyup', onKeyUp);
+
+        function selectSlot(index) {
+            inventory.selectedSlot = index;
+            const item = inventory.slots[index];
+            
+            if (item) {
+                selectedBlockType = item.type;
+            }
+            
+            document.querySelectorAll('.slot').forEach((el, i) => {
+                if (i === index) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+            
+            updateBlockPreview();
+        }
+
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2(0, 0); 
+        const center = new THREE.Vector2(0, 0);
+
+        document.addEventListener('mousedown', (event) => {
+            if (!controls.isLocked) {
+                if (mainMenu.classList.contains('hidden') && 
+                    worldSelection.classList.contains('hidden') && 
+                    pauseMenu.classList.contains('hidden') &&
+                    settingsMenu.classList.contains('hidden') &&
+                    inventoryMenu.classList.contains('hidden') &&
+                    craftingMenu.classList.contains('hidden')) {
+                    controls.lock();
+                }
+                return;
+            }
+
+            raycaster.setFromCamera(center, camera);
+            const intersects = raycaster.intersectObjects(blocksGroup.children);
+
+            if (intersects.length > 0) {
+                const intersect = intersects[0];
+                if (intersect.distance < 6) { 
+                    if (event.button === 0) {
+                        removeBlock(intersect.object);
+                        
+                        const blockType = intersect.object.userData.type;
+                        addToInventory(blockType, 1);
+                        updateInventoryUI();
+                    } else if (event.button === 2) {
+                        const item = inventory.slots[inventory.selectedSlot];
+                        if (!item || item.count <= 0) return;
+                        
+                        const pos = intersect.point.add(intersect.face.normal.multiplyScalar(0.5)).floor().addScalar(0.5);
+                        const playerPos = camera.position.clone();
+                        playerPos.y -= 1.6; 
+                        const dist = pos.distanceTo(playerPos);
+                        
+                        if (dist > 1.2) {
+                            addBlock(pos.x, pos.y, pos.z, selectedBlockType);
+                            
+                            item.count--;
+                            if (item.count <= 0) {
+                                inventory.slots[inventory.selectedSlot] = null;
+                            }
+                            updateInventoryUI();
+                        }
+                    }
+                }
+            }
+        });
+
+        const clock = new THREE.Clock();
+        
+        function updatePhysics(delta) {
+            player.velocity.x -= player.velocity.x * 10.0 * delta;
+            player.velocity.z -= player.velocity.z * 10.0 * delta;
+            player.velocity.y -= 30.0 * delta; 
+
+            player.direction.z = Number(moveState.forward) - Number(moveState.backward);
+            player.direction.x = Number(moveState.right) - Number(moveState.left);
+            player.direction.normalize();
+
+            if (moveState.forward || moveState.backward) player.velocity.z -= player.direction.z * 100.0 * delta; 
+            if (moveState.left || moveState.right) player.velocity.x -= player.direction.x * 100.0 * delta;
+
+            controls.moveRight(-player.velocity.x * delta);
+            controls.moveForward(-player.velocity.z * delta);
+            
+            camera.position.y += player.velocity.y * delta;
+
+            if (camera.position.y < 2) { 
+                player.velocity.y = 0;
+                camera.position.y = 2;
+                player.onGround = true;
+            } else {
+                const x = Math.round(camera.position.x);
+                const z = Math.round(camera.position.z);
+                const y = Math.round(camera.position.y - 1.6); 
+                
+                const key = `${x},${y},${z}`;
+                if (worldData[key]) {
+                    player.velocity.y = Math.max(0, player.velocity.y);
+                    camera.position.y = y + 1.6 + 0.5; 
+                    player.onGround = true;
+                } else {
+                    player.onGround = false;
+                }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+
+            if (controls.isLocked) {
+                updatePhysics(delta);
+                updateDayNightCycle(delta);
+                updateMinimap();
+                updateHighlight();
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        loadSettings(); 
+        initInventoryGrid(); 
+        updateHealthUI(); 
+        updateHungerUI(); 
+        updateBlockPreview(); 
+        initWorld();
+        camera.position.set(0, 10, 0); 
+        animate();
+
+    </script>
+</body>
+</html>

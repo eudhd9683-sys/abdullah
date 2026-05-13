@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Minecraft Web Portal</title>
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            overflow-x: hidden;
+            background: #000;
+            color: #fff;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .video-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .video-bg video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        #soundToggleBtn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            color: #fff;
+            font-size: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        #soundToggleBtn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4ade80;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 8px 15px;
+            border-radius: 10px;
+        }
+
+        .nav-links a:hover {
+            color: #4ade80;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding-top: 60px;
+        }
+
+        .smart-glass-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .smart-glass-card img {
+            width: 80%;
+            max-width: 260px;
+            margin-bottom: 30px;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-container input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-container input:focus {
+            border-color: #4ade80;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-container label {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+
+        .input-container input:focus + label,
+        .input-container input:not(:placeholder-shown) + label {
+            top: 0;
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 2px 8px;
+            border-radius: 5px;
+            color: #4ade80;
+        }
+
+        .toggle-eye {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+
+        .glass-submit {
+            width: 100%;
+            padding: 15px;
+            background: #4ade80;
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .glass-submit:hover {
+            background: #22c55e;
+            box-shadow: 0 0 15px #4ade80;
+        }
+
+        .glass-footer {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .glass-footer a {
+            color: #4ade80;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .home-content {
+            padding-top: 100px;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .home-content h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .home-content p {
+            font-size: 18px;
+            margin-bottom: 40px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .feature-card {
+            width: 300px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .feature-card h3 {
+            margin: 15px 0;
+            color: #4ade80;
+        }
+
+        .play-container {
+            padding-top: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-frame {
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 16/9;
+            margin-bottom: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .game-frame iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        #mobileController {
+            display: none; 
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            z-index: 500;
+            pointer-events: none; 
+        }
+
+        @media (max-width: 768px) {
+            #mobileController { display: block; }
+            .play-container { padding-bottom: 220px; } 
+            .game-frame { aspect-ratio: 4/3; } 
+        }
+
+        .controller-area {
+            position: absolute;
+            bottom: 20px;
+            pointer-events: auto;
+        }
+
+        .dpad {
+            left: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 60px);
+            grid-template-rows: repeat(3, 60px);
+            gap: 5px;
+        }
+
+        .action-buttons {
+            right: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .ctrl-btn {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 15px;
+            color: #fff;
+            font-size: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .ctrl-btn:active {
+            background: rgba(74, 222, 128, 0.5);
+            border-color: #4ade80;
+        }
+
+        .ctrl-btn-spacer {
+            width: 60px;
+            height: 60px;
+        }
+
+        .btn-jump {
+            width: 80px;
+            height: 80px;
+            font-size: 30px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <button id="soundToggleBtn" onclick="toggleSound()">🔊</button>
+    <div class="video-bg">
+        <video autoplay muted loop playsinline id="bgVideo">
+            <source src="TINY TAKEOVER _ Official Trailer.mp4" type="video/mp4">
+        </video>
+    </div>
+    <nav class="navbar" id="mainNav" style="display: none;">
+        <div class="logo">MINECRAFT</div>
+        <div class="nav-links">
+            <a onclick="showPage('home')">Home</a>
+            <a onclick="showPage('play')">Play Game</a>
+            <a onclick="logout()">Logout</a>
+        </div>
+    </nav>
+    <div id="loginPage" class="page active">
+        <div class="auth-container">
+            <form class="smart-glass-card glass" onsubmit="event.preventDefault(); showPage('home');">
+                <img src="dq4qndb2oui1bh4kpum133ecph-80a6651351f51573ef2cb01d241b50f3.png" alt="minecraft">
+                <div class="input-container">
+                    <input type="email" required placeholder=" ">
+                    <label>gmail</label>
+                </div>
+                <div class="input-container">
+                    <input type="password" id="pass" required placeholder=" ">
+                    <label>password</label>
+                    <span class="toggle-eye" onclick="togglePass()">👁</span>
+                </div>
+                <button type="submit" class="glass-submit">submit</button>
+                <div class="glass-footer">
+                    <a href="#">forget your password</a>
+                    <p>Don't have an account? <a onclick="showPage('register')">Register now</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="registerPage" class="page">
+        <div class="auth-container">
+            <form class="smart-glass-card glass" onsubmit="event.preventDefault(); showPage('home');">
+                <img src="dq4qndb2oui1bh4kpum133ecph-80a6651351f51573ef2cb01d241b50f3.png" alt="minecraft">
+                <h2 style="margin-bottom: 20px; color: #4ade80;">Create Account</h2>
+                <div class="input-container">
+                    <input type="text" required placeholder=" ">
+                    <label>Username</label>
+                </div>
+                <div class="input-container">
+                    <input type="email" required placeholder=" ">
+                    <label>gmail</label>
+                </div>
+                <div class="input-container">
+                    <input type="password" required placeholder=" ">
+                    <label>password</label>
+                </div>
+                <div class="input-container">
+                    <input type="password" required placeholder=" ">
+                    <label>confirm password</label>
+                </div>
+                <button type="submit" class="glass-submit">Register</button>
+                <div class="glass-footer">
+                    <p>Already have an account? <a onclick="showPage('login')">Login here</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="homePage" class="page">
+        <div class="home-content">
+            <h1>Welcome to the World of Minecraft</h1>
+            <p>Explore, build, and survive in an infinite blocky universe. Start your adventure today!</p>
+            <button class="glass-submit" style="width: auto; padding: 15px 40px;" onclick="showPage('play')">Play Now</button>
+            
+            <div class="features" style="margin-top: 60px;">
+                <div class="feature-card glass">
+                    <h2>⛏️</h2>
+                    <h3>Mine & Craft</h3>
+                    <p>Gather resources and craft tools to survive the night.</p>
+                </div>
+                <div class="feature-card glass">
+                    <h2>🌍</h2>
+                    <h3>Explore</h3>
+                    <p>Discover infinite terrains, from deserts to icy mountains.</p>
+                </div>
+                <div class="feature-card glass">
+                    <h2>🧟</h2>
+                    <h3>Survive</h3>
+                    <p>Fight off mobs and build shelters to protect yourself.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="playPage" class="page">
+        <div class="play-container">
+            <h1 style="margin-bottom: 20px;">Play Minecraft</h1>
+            <div class="game-frame glass">
+                <iframe id="gameFrame" src="https://classic.minecraft.net/" allowfullscreen></iframe>
+            </div>
+            <p style="color: rgba(255,255,255,0.7);">Playing Minecraft Classic in browser</p>
+        </div>
+    </div>
+    <div id="mobileController">
+        <div class="controller-area dpad">
+            <div class="ctrl-btn-spacer"></div>
+            <div class="ctrl-btn" data-key="w">▲</div>
+            <div class="ctrl-btn-spacer"></div>
+            <div class="ctrl-btn" data-key="a">◀</div>
+            <div class="ctrl-btn-spacer"></div>
+            <div class="ctrl-btn" data-key="d">▶</div>
+            <div class="ctrl-btn-spacer"></div>
+            <div class="ctrl-btn" data-key="s">▼</div>
+            <div class="ctrl-btn-spacer"></div>
+        </div>
+        <div class="controller-area action-buttons">
+            <div class="ctrl-btn" data-action="attack">⛏️</div>
+            <div class="ctrl-btn btn-jump" data-key=" ">⬆</div>
+            <div class="ctrl-btn" data-action="place">🧱</div>
+        </div>
+    </div>
+
+    <script>
+        let isSoundOn = false;
+
+        function togglePass() {
+            const passInput = document.getElementById('pass');
+            passInput.type = passInput.type === 'password' ? 'text' : 'password';
+        }
+
+        function toggleSound() {
+            const bgVideo = document.getElementById('bgVideo');
+            const soundBtn = document.getElementById('soundToggleBtn');
+
+            isSoundOn = !isSoundOn;
+
+            if (isSoundOn) {
+                bgVideo.muted = false;
+                soundBtn.textContent = '🔊';
+            } else {
+                bgVideo.muted = true;
+                soundBtn.textContent = '🔇';
+            }
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            document.getElementById(pageId + 'Page').classList.add('active');
+
+            const nav = document.getElementById('mainNav');
+            if (pageId === 'login' || pageId === 'register') {
+                nav.style.display = 'none';
+            } else {
+                nav.style.display = 'flex';
+            }
+        }
+
+        function logout() {
+            showPage('login');
+        }
+        const gameFrame = document.getElementById('gameFrame');
+        function sendKeyEvent(type, key, keyCode) {
+            const event = new KeyboardEvent(type, {
+                key: key,
+                code: `Key${key.toUpperCase()}`,
+                keyCode: keyCode,
+                which: keyCode,
+                bubbles: true
+            });
+            try {
+                gameFrame.contentWindow.document.dispatchEvent(event);
+            } catch (e) {
+                console.warn("跨域限制：无法直接向游戏 iframe 发送按键。如果是跨域问题，请确保游戏源支持触屏或部署在同域下。");
+            }
+        }
+
+        document.querySelectorAll('.ctrl-btn[data-key]').forEach(btn => {
+            const key = btn.getAttribute('data-key');
+          
+            let keyCode = key === ' ' ? 32 : key.toUpperCase().charCodeAt(0);
+
+            btn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                sendKeyEvent('keydown', key, keyCode);
+            }, { passive: false });
+
+            btn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                sendKeyEvent('keyup', key, keyCode);
+            }, { passive: false });
+        });
+
+        document.querySelectorAll('.ctrl-btn[data-action]').forEach(btn => {
+            const action = btn.getAttribute('data-action');
+            btn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                console.log(`Action triggered: ${action} (Note: Cross-origin iframe mouse simulation is restricted by browsers)`);
+            }, { passive: false });
+        });
+
+        document.getElementById('mobileController').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+    </script>
+</body>
+</html>
+
+
