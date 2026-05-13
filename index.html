@@ -284,6 +284,7 @@
             align-items: center;
         }
 
+        /* 游戏框架全屏适配 */
         .game-frame {
             width: 100%;
             max-width: 900px;
@@ -293,27 +294,40 @@
             position: relative;
         }
 
+        /* 当处于全屏模式时，让游戏框架填满整个屏幕 */
+        .game-frame:fullscreen {
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            aspect-ratio: auto;
+            border-radius: 0;
+            border: none;
+        }
+        .game-frame:-webkit-full-screen {
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            aspect-ratio: auto;
+            border-radius: 0;
+            border: none;
+        }
+
         .game-frame iframe {
             width: 100%;
             height: 100%;
             border: none;
         }
 
+        /* --- 游戏内控制器样式 --- */
         #mobileController {
             display: none; 
-            position: fixed;
-            bottom: 0;
+            position: absolute;
+            top: 0;
             left: 0;
             width: 100%;
-            height: 200px;
-            z-index: 500;
+            height: 100%;
+            z-index: 10;
             pointer-events: none; 
-        }
-
-        @media (max-width: 768px) {
-            #mobileController { display: block; }
-            .play-container { padding-bottom: 220px; } 
-            .game-frame { aspect-ratio: 4/3; } 
         }
 
         .controller-area {
@@ -325,8 +339,8 @@
         .dpad {
             left: 20px;
             display: grid;
-            grid-template-columns: repeat(3, 60px);
-            grid-template-rows: repeat(3, 60px);
+            grid-template-columns: repeat(3, 50px);
+            grid-template-rows: repeat(3, 50px);
             gap: 5px;
         }
 
@@ -338,37 +352,49 @@
         }
 
         .ctrl-btn {
-            width: 60px;
-            height: 60px;
-            background: rgba(255, 255, 255, 0.25);
-            border: 2px solid rgba(255, 255, 255, 0.4);
-            border-radius: 15px;
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
             color: #fff;
-            font-size: 24px;
+            font-size: 20px;
             display: flex;
             justify-content: center;
             align-items: center;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: manipulation;
+            touch-action: none;
+            cursor: pointer;
+            transition: background 0.1s;
         }
 
-        .ctrl-btn:active {
-            background: rgba(74, 222, 128, 0.5);
+        .ctrl-btn:active, .ctrl-btn.active {
+            background: rgba(74, 222, 128, 0.6);
             border-color: #4ade80;
         }
 
         .ctrl-btn-spacer {
-            width: 60px;
-            height: 60px;
+            width: 50px;
+            height: 50px;
         }
 
         .btn-jump {
-            width: 80px;
-            height: 80px;
-            font-size: 30px;
+            width: 70px;
+            height: 70px;
+            font-size: 28px;
             border-radius: 50%;
             margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .dpad {
+                grid-template-columns: repeat(3, 45px);
+                grid-template-rows: repeat(3, 45px);
+            }
+            .ctrl-btn { width: 45px; height: 45px; font-size: 18px; }
+            .ctrl-btn-spacer { width: 45px; height: 45px; }
+            .btn-jump { width: 60px; height: 60px; font-size: 24px; }
         }
     </style>
 </head>
@@ -383,7 +409,7 @@
         <div class="logo">MINECRAFT</div>
         <div class="nav-links">
             <a onclick="showPage('home')">Home</a>
-            <a onclick="showPage('play')">Play Game</a>
+            <a onclick="goToPlayPage()">Play Game</a>
             <a onclick="logout()">Logout</a>
         </div>
     </nav>
@@ -441,7 +467,8 @@
         <div class="home-content">
             <h1>Welcome to the World of Minecraft</h1>
             <p>Explore, build, and survive in an infinite blocky universe. Start your adventure today!</p>
-            <button class="glass-submit" style="width: auto; padding: 15px 40px;" onclick="showPage('play')">Play Now</button>
+            <!-- 修改此处，调用专门处理全屏和跳转的函数 -->
+            <button class="glass-submit" style="width: auto; padding: 15px 40px;" onclick="goToPlayPage()">Play Now</button>
             
             <div class="features" style="margin-top: 60px;">
                 <div class="feature-card glass">
@@ -465,28 +492,31 @@
     <div id="playPage" class="page">
         <div class="play-container">
             <h1 style="margin-bottom: 20px;">Play Minecraft</h1>
-            <div class="game-frame glass">
+            <div id="gameFrameWrapper" class="game-frame glass">
                 <iframe id="gameFrame" src="https://classic.minecraft.net/" allowfullscreen></iframe>
+                
+                <!-- 控制器覆盖层 -->
+                <div id="mobileController">
+                    <div class="controller-area dpad">
+                        <div class="ctrl-btn-spacer"></div>
+                        <div class="ctrl-btn" data-key="w">▲</div>
+                        <div class="ctrl-btn-spacer"></div>
+                        <div class="ctrl-btn" data-key="a">◀</div>
+                        <div class="ctrl-btn-spacer"></div>
+                        <div class="ctrl-btn" data-key="d">▶</div>
+                        <div class="ctrl-btn-spacer"></div>
+                        <div class="ctrl-btn" data-key="s">▼</div>
+                        <div class="ctrl-btn-spacer"></div>
+                    </div>
+                    <div class="controller-area action-buttons">
+                        <div class="ctrl-btn" data-action="attack">⛏️</div>
+                        <div class="ctrl-btn btn-jump" data-key=" ">⬆</div>
+                        <div class="ctrl-btn" data-action="place">🧱</div>
+                    </div>
+                </div>
+
             </div>
-            <p style="color: rgba(255,255,255,0.7);">Playing Minecraft Classic in browser</p>
-        </div>
-    </div>
-    <div id="mobileController">
-        <div class="controller-area dpad">
-            <div class="ctrl-btn-spacer"></div>
-            <div class="ctrl-btn" data-key="w">▲</div>
-            <div class="ctrl-btn-spacer"></div>
-            <div class="ctrl-btn" data-key="a">◀</div>
-            <div class="ctrl-btn-spacer"></div>
-            <div class="ctrl-btn" data-key="d">▶</div>
-            <div class="ctrl-btn-spacer"></div>
-            <div class="ctrl-btn" data-key="s">▼</div>
-            <div class="ctrl-btn-spacer"></div>
-        </div>
-        <div class="controller-area action-buttons">
-            <div class="ctrl-btn" data-action="attack">⛏️</div>
-            <div class="ctrl-btn btn-jump" data-key=" ">⬆</div>
-            <div class="ctrl-btn" data-action="place">🧱</div>
+            <p style="color: rgba(255,255,255,0.7);">Press ESC to exit fullscreen. Playing Minecraft Classic in browser.</p>
         </div>
     </div>
 
@@ -501,9 +531,7 @@
         function toggleSound() {
             const bgVideo = document.getElementById('bgVideo');
             const soundBtn = document.getElementById('soundToggleBtn');
-
             isSoundOn = !isSoundOn;
-
             if (isSoundOn) {
                 bgVideo.muted = false;
                 soundBtn.textContent = '🔊';
@@ -517,58 +545,182 @@
             document.querySelectorAll('.page').forEach(page => {
                 page.classList.remove('active');
             });
-
             document.getElementById(pageId + 'Page').classList.add('active');
 
             const nav = document.getElementById('mainNav');
+            const controller = document.getElementById('mobileController');
+            
             if (pageId === 'login' || pageId === 'register') {
                 nav.style.display = 'none';
             } else {
                 nav.style.display = 'flex';
             }
-        }
 
-        function logout() {
-            showPage('login');
-        }
-        const gameFrame = document.getElementById('gameFrame');
-        function sendKeyEvent(type, key, keyCode) {
-            const event = new KeyboardEvent(type, {
-                key: key,
-                code: `Key${key.toUpperCase()}`,
-                keyCode: keyCode,
-                which: keyCode,
-                bubbles: true
-            });
-            try {
-                gameFrame.contentWindow.document.dispatchEvent(event);
-            } catch (e) {
-                console.warn("跨域限制：无法直接向游戏 iframe 发送按键。如果是跨域问题，请确保游戏源支持触屏或部署在同域下。");
+            if (pageId === 'play') {
+                controller.style.display = 'block';
+            } else {
+                controller.style.display = 'none';
             }
         }
 
+        // --- 全屏逻辑 ---
+        function goToPlayPage() {
+            showPage('play');
+            const gameFrameWrapper = document.getElementById('gameFrameWrapper');
+            
+            // 调用浏览器全屏 API
+            if (gameFrameWrapper.requestFullscreen) {
+                gameFrameWrapper.requestFullscreen();
+            } else if (gameFrameWrapper.webkitRequestFullscreen) { /* Safari 兼容 */
+                gameFrameWrapper.webkitRequestFullscreen();
+            } else if (gameFrameWrapper.msRequestFullscreen) { /* IE11 兼容 */
+                gameFrameWrapper.msRequestFullscreen();
+            }
+        }
+
+        // 监听全屏退出事件，如果退出全屏，自动返回主页
+        document.addEventListener('fullscreenchange', (event) => {
+            if (!document.fullscreenElement) {
+                showPage('home');
+            }
+        });
+        document.addEventListener('webkitfullscreenchange', () => {
+            if (!document.webkitFullscreenElement) {
+                showPage('home');
+            }
+        });
+
+        function logout() {
+            // 退出登录时，如果处于全屏也一并退出
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+            showPage('login');
+        }
+
+        const gameFrame = document.getElementById('gameFrame');
+        const gameRect = () => gameFrame.getBoundingClientRect();
+
+        function simulateTouchEvent(type, x, y) {
+            const rect = gameRect();
+            const pageX = rect.left + x;
+            const pageY = rect.top + y;
+
+            const touchObj = new Touch({
+                identifier: Date.now(),
+                target: gameFrame,
+                clientX: pageX,
+                clientY: pageY,
+                pageX: pageX,
+                pageY: pageY,
+                radiusX: 2.5,
+                radiusY: 2.5,
+                rotationAngle: 10,
+                force: 0.5,
+            });
+
+            const touchEvent = new TouchEvent(type, {
+                cancelable: true,
+                bubbles: true,
+                touches: [touchObj],
+                targetTouches: [touchObj],
+                changedTouches: [touchObj],
+            });
+            
+            gameFrame.dispatchEvent(touchEvent);
+        }
+
+        const activeIntervals = {};
+
         document.querySelectorAll('.ctrl-btn[data-key]').forEach(btn => {
             const key = btn.getAttribute('data-key');
-          
-            let keyCode = key === ' ' ? 32 : key.toUpperCase().charCodeAt(0);
 
-            btn.addEventListener('touchstart', (e) => {
+            const startSimulation = (e) => {
                 e.preventDefault();
-                sendKeyEvent('keydown', key, keyCode);
-            }, { passive: false });
+                if (activeIntervals[key]) clearInterval(activeIntervals[key]);
+                btn.classList.add('active');
 
-            btn.addEventListener('touchend', (e) => {
+                let x, y;
+                const rect = gameRect();
+                const w = rect.width;
+                const h = rect.height;
+
+                switch(key) {
+                    case 'w': x = w * 0.15; y = h * 0.6; break;
+                    case 's': x = w * 0.15; y = h * 0.9; break;
+                    case 'a': x = w * 0.05; y = h * 0.75; break;
+                    case 'd': x = w * 0.25; y = h * 0.75; break;
+                    case ' ': x = w * 0.5; y = h * 0.5; break;
+                }
+
+                let step = 0;
+                simulateTouchEvent('touchstart', x, y);
+                
+                activeIntervals[key] = setInterval(() => {
+                    step++;
+                    if (key !== ' ') {
+                        simulateTouchEvent('touchmove', x + step, y);
+                    }
+                }, 50);
+            };
+
+            const stopSimulation = (e) => {
                 e.preventDefault();
-                sendKeyEvent('keyup', key, keyCode);
-            }, { passive: false });
+                btn.classList.remove('active');
+                if (activeIntervals[key]) {
+                    clearInterval(activeIntervals[key]);
+                    delete activeIntervals[key];
+                }
+                const rect = gameRect();
+                const w = rect.width;
+                const h = rect.height;
+                let x, y;
+                switch(key) {
+                    case 'w': x = w * 0.15; y = h * 0.6; break;
+                    case 's': x = w * 0.15; y = h * 0.9; break;
+                    case 'a': x = w * 0.05; y = h * 0.75; break;
+                    case 'd': x = w * 0.25; y = h * 0.75; break;
+                    case ' ': x = w * 0.5; y = h * 0.5; break;
+                }
+                simulateTouchEvent('touchend', x, y);
+            };
+
+            btn.addEventListener('touchstart', startSimulation, { passive: false });
+            btn.addEventListener('touchend', stopSimulation, { passive: false });
+            btn.addEventListener('touchcancel', stopSimulation, { passive: false });
+
+            btn.addEventListener('mousedown', startSimulation);
+            btn.addEventListener('mouseup', stopSimulation);
+            btn.addEventListener('mouseleave', stopSimulation);
         });
 
         document.querySelectorAll('.ctrl-btn[data-action]').forEach(btn => {
             const action = btn.getAttribute('data-action');
-            btn.addEventListener('touchstart', (e) => {
+            
+            const triggerAction = (e) => {
                 e.preventDefault();
-                console.log(`Action triggered: ${action} (Note: Cross-origin iframe mouse simulation is restricted by browsers)`);
-            }, { passive: false });
+                btn.classList.add('active');
+                const rect = gameRect();
+                const x = rect.width * 0.5;
+                const y = rect.height * 0.5;
+
+                simulateTouchEvent('touchstart', x, y);
+                setTimeout(() => {
+                    simulateTouchEvent('touchend', x, y);
+                }, 50);
+            };
+
+            const endAction = (e) => {
+                e.preventDefault();
+                btn.classList.remove('active');
+            };
+
+            btn.addEventListener('touchstart', triggerAction, { passive: false });
+            btn.addEventListener('touchend', endAction, { passive: false });
+            btn.addEventListener('mousedown', triggerAction);
+            btn.addEventListener('mouseup', endAction);
         });
 
         document.getElementById('mobileController').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
@@ -576,5 +728,3 @@
     </script>
 </body>
 </html>
-
-
