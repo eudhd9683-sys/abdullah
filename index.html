@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="ar" dir="ltr">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Minecraft Web Portal</title>
     <style>
+
+        /* Added smooth scroll behavior for the whole page */
+        html {
+            scroll-behavior: smooth;
+        }
 
         * {
             margin: 0;
@@ -114,7 +119,8 @@
 
         .nav-links {
             display: flex;
-            gap: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
         }
 
         .nav-links a {
@@ -123,7 +129,7 @@
             font-size: 16px;
             cursor: pointer;
             transition: color 0.3s;
-            padding: 8px 15px;
+            padding: 8px 12px;
             border-radius: 10px;
         }
 
@@ -234,6 +240,26 @@
             cursor: pointer;
         }
 
+        /* Thank you page checkmark animation */
+        .checkmark-circle {
+            width: 80px;
+            height: 80px;
+            background: #4ade80;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            color: #000;
+            margin: 0 auto 20px auto;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
         .home-content {
             padding-top: 100px;
             max-width: 1000px;
@@ -284,7 +310,6 @@
             align-items: center;
         }
 
-        /* 游戏框架全屏适配 */
         .game-frame {
             width: 100%;
             max-width: 900px;
@@ -294,107 +319,198 @@
             position: relative;
         }
 
-        /* 当处于全屏模式时，让游戏框架填满整个屏幕 */
-        .game-frame:fullscreen {
-            width: 100vw;
-            height: 100vh;
-            max-width: none;
-            aspect-ratio: auto;
-            border-radius: 0;
-            border: none;
-        }
-        .game-frame:-webkit-full-screen {
-            width: 100vw;
-            height: 100vh;
-            max-width: none;
-            aspect-ratio: auto;
-            border-radius: 0;
-            border: none;
-        }
-
         .game-frame iframe {
             width: 100%;
             height: 100%;
             border: none;
         }
 
-        /* --- 游戏内控制器样式 --- */
-        #mobileController {
-            display: none; 
+        /* --- Note Overlay Styles --- */
+        .note-overlay {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: 10;
-            pointer-events: none; 
-        }
-
-        .controller-area {
-            position: absolute;
-            bottom: 20px;
-            pointer-events: auto;
-        }
-
-        .dpad {
-            left: 20px;
-            display: grid;
-            grid-template-columns: repeat(3, 50px);
-            grid-template-rows: repeat(3, 50px);
-            gap: 5px;
-        }
-
-        .action-buttons {
-            right: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
             display: flex;
-            gap: 15px;
-            align-items: flex-end;
-        }
-
-        .ctrl-btn {
-            width: 50px;
-            height: 50px;
-            background: rgba(0, 0, 0, 0.4);
-            border: 2px solid rgba(255, 255, 255, 0.5);
-            border-radius: 12px;
-            color: #fff;
-            font-size: 20px;
-            display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: none;
-            cursor: pointer;
-            transition: background 0.1s;
+            z-index: 20;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
         }
 
-        .ctrl-btn:active, .ctrl-btn.active {
-            background: rgba(74, 222, 128, 0.6);
-            border-color: #4ade80;
-        }
-
-        .ctrl-btn-spacer {
-            width: 50px;
-            height: 50px;
-        }
-
-        .btn-jump {
-            width: 70px;
-            height: 70px;
+        .note-overlay h2 {
+            color: #4ade80;
+            margin-bottom: 15px;
             font-size: 28px;
-            border-radius: 50%;
-            margin-bottom: 20px;
+        }
+
+        .note-overlay p {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .note-overlay button {
+            padding: 12px 35px;
+            background: #4ade80;
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .note-overlay button:hover {
+            background: #22c55e;
+            box-shadow: 0 0 15px #4ade80;
+        }
+
+        /* --- About Page Styles --- */
+        .about-container {
+            padding-top: 100px;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .about-container h1 {
+            font-size: 42px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .about-intro {
+            font-size: 18px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 40px;
+        }
+
+        .about-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .about-card {
+            width: 260px;
+            padding: 25px;
+            text-align: left;
+            transition: transform 0.3s;
+        }
+
+        .about-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .about-card h3 {
+            color: #4ade80;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .about-card p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .about-history {
+            margin-top: 40px;
+            padding: 30px;
+            text-align: left;
+        }
+
+        .about-history h2 {
+            color: #4ade80;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .about-history p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        /* --- Gameplay Page Styles --- */
+        .gameplay-container {
+            padding-top: 100px;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .gameplay-container h1 {
+            font-size: 42px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .gif-wrapper {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            position: relative;
+            aspect-ratio: 16/9;
+        }
+
+        .gif-wrapper img,
+        .gif-wrapper .tenor-gif-embed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .file-source {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .file-source p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .file-source a {
+            color: #4ade80;
+            text-decoration: none;
+        }
+
+        .file-source a:hover {
+            text-decoration: underline;
         }
 
         @media (max-width: 768px) {
-            .dpad {
-                grid-template-columns: repeat(3, 45px);
-                grid-template-rows: repeat(3, 45px);
-            }
-            .ctrl-btn { width: 45px; height: 45px; font-size: 18px; }
-            .ctrl-btn-spacer { width: 45px; height: 45px; }
-            .btn-jump { width: 60px; height: 60px; font-size: 24px; }
+            .game-frame { aspect-ratio: 4/3; } 
+            .gameplay-container h1 { font-size: 32px; }
+            .gif-wrapper { aspect-ratio: 16/9; }
+            .about-container h1 { font-size: 32px; }
         }
     </style>
 </head>
@@ -409,35 +525,17 @@
         <div class="logo">MINECRAFT</div>
         <div class="nav-links">
             <a onclick="showPage('home')">Home</a>
-            <a onclick="goToPlayPage()">Play Game</a>
+            <a onclick="showPage('about')">About</a>
+            <a onclick="showPage('play')">Play</a>
+            <a onclick="showPage('gameplay')">Gameplay</a>
             <a onclick="logout()">Logout</a>
         </div>
     </nav>
-    <div id="loginPage" class="page active">
+    
+    <!-- Registration Page (Set as Active Default) -->
+    <div id="registerPage" class="page active">
         <div class="auth-container">
-            <form class="smart-glass-card glass" onsubmit="event.preventDefault(); showPage('home');">
-                <img src="dq4qndb2oui1bh4kpum133ecph-80a6651351f51573ef2cb01d241b50f3.png" alt="minecraft">
-                <div class="input-container">
-                    <input type="email" required placeholder=" ">
-                    <label>gmail</label>
-                </div>
-                <div class="input-container">
-                    <input type="password" id="pass" required placeholder=" ">
-                    <label>password</label>
-                    <span class="toggle-eye" onclick="togglePass()">👁</span>
-                </div>
-                <button type="submit" class="glass-submit">submit</button>
-                <div class="glass-footer">
-                    <a href="#">forget your password</a>
-                    <p>Don't have an account? <a onclick="showPage('register')">Register now</a></p>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div id="registerPage" class="page">
-        <div class="auth-container">
-            <form class="smart-glass-card glass" onsubmit="event.preventDefault(); showPage('home');">
+            <form class="smart-glass-card glass" onsubmit="event.preventDefault(); showPage('thankYou');">
                 <img src="dq4qndb2oui1bh4kpum133ecph-80a6651351f51573ef2cb01d241b50f3.png" alt="minecraft">
                 <h2 style="margin-bottom: 20px; color: #4ade80;">Create Account</h2>
                 <div class="input-container">
@@ -463,12 +561,46 @@
             </form>
         </div>
     </div>
+
+    <!-- Thank You Page -->
+    <div id="thankYouPage" class="page">
+        <div class="auth-container">
+            <div class="smart-glass-card glass">
+                <div class="checkmark-circle">✔</div>
+                <h2 style="margin-bottom: 15px; color: #4ade80;">Thank You!</h2>
+                <p style="color: rgba(255,255,255,0.8); margin-bottom: 30px; line-height: 1.6;">Your account has been created successfully. Welcome to the world of Minecraft!</p>
+                <button class="glass-submit" onclick="showPage('home')">Continue to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loginPage" class="page">
+        <div class="auth-container">
+            <form class="smart-glass-card glass" onsubmit="event.preventDefault(); showPage('home');">
+                <img src="dq4qndb2oui1bh4kpum133ecph-80a6651351f51573ef2cb01d241b50f3.png" alt="minecraft">
+                <div class="input-container">
+                    <input type="email" required placeholder=" ">
+                    <label>gmail</label>
+                </div>
+                <div class="input-container">
+                    <input type="password" id="pass" required placeholder=" ">
+                    <label>password</label>
+                    <span class="toggle-eye" onclick="togglePass()">👁</span>
+                </div>
+                <button type="submit" class="glass-submit">submit</button>
+                <div class="glass-footer">
+                    <a href="#">forget your password</a>
+                    <p>Don't have an account? <a onclick="showPage('register')">Register now</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="homePage" class="page">
         <div class="home-content">
             <h1>Welcome to the World of Minecraft</h1>
             <p>Explore, build, and survive in an infinite blocky universe. Start your adventure today!</p>
-            <!-- 修改此处，调用专门处理全屏和跳转的函数 -->
-            <button class="glass-submit" style="width: auto; padding: 15px 40px;" onclick="goToPlayPage()">Play Now</button>
+            <button class="glass-submit" style="width: auto; padding: 15px 40px;" onclick="showPage('play')">Play Now</button>
             
             <div class="features" style="margin-top: 60px;">
                 <div class="feature-card glass">
@@ -489,34 +621,77 @@
             </div>
         </div>
     </div>
+
+    <!-- About the Game Page -->
+    <div id="aboutPage" class="page">
+        <div class="about-container">
+            <h1>About Minecraft</h1>
+            <p class="about-intro">Minecraft is a sandbox video game developed by Mojang Studios. It is the best-selling video game of all time, offering a limitless 3D world where players can build, mine, and explore. With no strict goals, the freedom to play your way is what makes it truly special.</p>
+            
+            <div class="about-grid">
+                <div class="about-card glass">
+                    <h3>🧱 Creative Mode</h3>
+                    <p>Unlimited resources at your fingertips. Fly around, build massive structures, and let your imagination run wild without any threats.</p>
+                </div>
+                <div class="about-card glass">
+                    <h3>⚔️ Survival Mode</h3>
+                    <p>Gather resources, craft tools, and build shelters to survive the night. Fight off dangerous mobs and explore the depths of the world.</p>
+                </div>
+                <div class="about-card glass">
+                    <h3>🌐 Multiplayer</h3>
+                    <p>Join servers, play with friends, or join massive community servers with custom mini-games and unique gameplay experiences.</p>
+                </div>
+                <div class="about-card glass">
+                    <h3>🛠️ Modding</h3>
+                    <p>Transform your game with community-created mods, texture packs, and custom maps. The possibilities are endless.</p>
+                </div>
+            </div>
+
+            <div class="about-history glass">
+                <h2>A Brief History</h2>
+                <p>Created by Markus "Notch" Persson using the Java programming language, Minecraft was first released as a work-in-progress in May 2009. After continuous updates and a growing community, it had its full release in November 2011.</p>
+                <p>In 2014, Microsoft acquired Mojang and the Minecraft intellectual property for $2.5 billion. Since then, the game has expanded into multiple platforms, spin-off games, merchandise, and even an annual fan convention called Minecon.</p>
+            </div>
+        </div>
+    </div>
+
     <div id="playPage" class="page">
         <div class="play-container">
             <h1 style="margin-bottom: 20px;">Play Minecraft</h1>
-            <div id="gameFrameWrapper" class="game-frame glass">
+            <div class="game-frame glass">
                 <iframe id="gameFrame" src="https://classic.minecraft.net/" allowfullscreen></iframe>
                 
-                <!-- 控制器覆盖层 -->
-                <div id="mobileController">
-                    <div class="controller-area dpad">
-                        <div class="ctrl-btn-spacer"></div>
-                        <div class="ctrl-btn" data-key="w">▲</div>
-                        <div class="ctrl-btn-spacer"></div>
-                        <div class="ctrl-btn" data-key="a">◀</div>
-                        <div class="ctrl-btn-spacer"></div>
-                        <div class="ctrl-btn" data-key="d">▶</div>
-                        <div class="ctrl-btn-spacer"></div>
-                        <div class="ctrl-btn" data-key="s">▼</div>
-                        <div class="ctrl-btn-spacer"></div>
-                    </div>
-                    <div class="controller-area action-buttons">
-                        <div class="ctrl-btn" data-action="attack">⛏️</div>
-                        <div class="ctrl-btn btn-jump" data-key=" ">⬆</div>
-                        <div class="ctrl-btn" data-action="place">🧱</div>
-                    </div>
+                <!-- Note Overlay -->
+                <div id="gameNoteOverlay" class="note-overlay">
+                    <h2>⚠️ Note</h2>
+                    <p>the game working on pc devices</p>
+                    <button onclick="startGame()">Start Game</button>
                 </div>
-
             </div>
-            <p style="color: rgba(255,255,255,0.7);">Press ESC to exit fullscreen. Playing Minecraft Classic in browser.</p>
+            <p style="color: rgba(255,255,255,0.7);">Playing Minecraft Classic in browser</p>
+        </div>
+    </div>
+
+    <!-- Gameplay Page -->
+    <div id="gameplayPage" class="page">
+        <div class="gameplay-container">
+            <h1>Minecraft Gameplay</h1>
+            
+            <div class="gif-wrapper">
+                    <img src="tenor.gif" alt="GIF Image">
+            </div>
+            <div class="gif-wrapper">
+                 <img src="Minecraft Gif.gif" alt="GIF Image">
+            </div>
+
+            <div class="gif-wrapper">
+                 <img src="minecraft-gameplay.gif" alt="GIF Image">
+            </div>
+
+            <div class="gif-wrapper">
+                 <img src="0_kHZaAkydDvbAqTed.gif" alt="GIF Image">
+            </div>
+            
         </div>
     </div>
 
@@ -531,7 +706,9 @@
         function toggleSound() {
             const bgVideo = document.getElementById('bgVideo');
             const soundBtn = document.getElementById('soundToggleBtn');
+
             isSoundOn = !isSoundOn;
+
             if (isSoundOn) {
                 bgVideo.muted = false;
                 soundBtn.textContent = '🔊';
@@ -541,190 +718,43 @@
             }
         }
 
+        function startGame() {
+            const overlay = document.getElementById('gameNoteOverlay');
+            overlay.style.display = 'none';
+        }
+
         function showPage(pageId) {
             document.querySelectorAll('.page').forEach(page => {
                 page.classList.remove('active');
             });
+
             document.getElementById(pageId + 'Page').classList.add('active');
 
             const nav = document.getElementById('mainNav');
-            const controller = document.getElementById('mobileController');
+            const overlay = document.getElementById('gameNoteOverlay');
             
-            if (pageId === 'login' || pageId === 'register') {
+            // Hide navbar for Register, Login, and Thank You pages
+            if (pageId === 'login' || pageId === 'register' || pageId === 'thankYou') {
                 nav.style.display = 'none';
             } else {
                 nav.style.display = 'flex';
             }
 
             if (pageId === 'play') {
-                controller.style.display = 'block';
-            } else {
-                controller.style.display = 'none';
+                // Reset the overlay to show the note every time the user navigates to the play page
+                if(overlay) overlay.style.display = 'flex';
             }
-        }
 
-        // --- 全屏逻辑 ---
-        function goToPlayPage() {
-            showPage('play');
-            const gameFrameWrapper = document.getElementById('gameFrameWrapper');
-            
-            // 调用浏览器全屏 API
-            if (gameFrameWrapper.requestFullscreen) {
-                gameFrameWrapper.requestFullscreen();
-            } else if (gameFrameWrapper.webkitRequestFullscreen) { /* Safari 兼容 */
-                gameFrameWrapper.webkitRequestFullscreen();
-            } else if (gameFrameWrapper.msRequestFullscreen) { /* IE11 兼容 */
-                gameFrameWrapper.msRequestFullscreen();
-            }
+            // Smooth scroll to top when switching pages
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
         }
-
-        // 监听全屏退出事件，如果退出全屏，自动返回主页
-        document.addEventListener('fullscreenchange', (event) => {
-            if (!document.fullscreenElement) {
-                showPage('home');
-            }
-        });
-        document.addEventListener('webkitfullscreenchange', () => {
-            if (!document.webkitFullscreenElement) {
-                showPage('home');
-            }
-        });
 
         function logout() {
-            // 退出登录时，如果处于全屏也一并退出
-            if (document.exitFullscreen) {
-                document.exitFullscreen();
-            } else if (document.webkitExitFullscreen) {
-                document.webkitExitFullscreen();
-            }
             showPage('login');
         }
-
-        const gameFrame = document.getElementById('gameFrame');
-        const gameRect = () => gameFrame.getBoundingClientRect();
-
-        function simulateTouchEvent(type, x, y) {
-            const rect = gameRect();
-            const pageX = rect.left + x;
-            const pageY = rect.top + y;
-
-            const touchObj = new Touch({
-                identifier: Date.now(),
-                target: gameFrame,
-                clientX: pageX,
-                clientY: pageY,
-                pageX: pageX,
-                pageY: pageY,
-                radiusX: 2.5,
-                radiusY: 2.5,
-                rotationAngle: 10,
-                force: 0.5,
-            });
-
-            const touchEvent = new TouchEvent(type, {
-                cancelable: true,
-                bubbles: true,
-                touches: [touchObj],
-                targetTouches: [touchObj],
-                changedTouches: [touchObj],
-            });
-            
-            gameFrame.dispatchEvent(touchEvent);
-        }
-
-        const activeIntervals = {};
-
-        document.querySelectorAll('.ctrl-btn[data-key]').forEach(btn => {
-            const key = btn.getAttribute('data-key');
-
-            const startSimulation = (e) => {
-                e.preventDefault();
-                if (activeIntervals[key]) clearInterval(activeIntervals[key]);
-                btn.classList.add('active');
-
-                let x, y;
-                const rect = gameRect();
-                const w = rect.width;
-                const h = rect.height;
-
-                switch(key) {
-                    case 'w': x = w * 0.15; y = h * 0.6; break;
-                    case 's': x = w * 0.15; y = h * 0.9; break;
-                    case 'a': x = w * 0.05; y = h * 0.75; break;
-                    case 'd': x = w * 0.25; y = h * 0.75; break;
-                    case ' ': x = w * 0.5; y = h * 0.5; break;
-                }
-
-                let step = 0;
-                simulateTouchEvent('touchstart', x, y);
-                
-                activeIntervals[key] = setInterval(() => {
-                    step++;
-                    if (key !== ' ') {
-                        simulateTouchEvent('touchmove', x + step, y);
-                    }
-                }, 50);
-            };
-
-            const stopSimulation = (e) => {
-                e.preventDefault();
-                btn.classList.remove('active');
-                if (activeIntervals[key]) {
-                    clearInterval(activeIntervals[key]);
-                    delete activeIntervals[key];
-                }
-                const rect = gameRect();
-                const w = rect.width;
-                const h = rect.height;
-                let x, y;
-                switch(key) {
-                    case 'w': x = w * 0.15; y = h * 0.6; break;
-                    case 's': x = w * 0.15; y = h * 0.9; break;
-                    case 'a': x = w * 0.05; y = h * 0.75; break;
-                    case 'd': x = w * 0.25; y = h * 0.75; break;
-                    case ' ': x = w * 0.5; y = h * 0.5; break;
-                }
-                simulateTouchEvent('touchend', x, y);
-            };
-
-            btn.addEventListener('touchstart', startSimulation, { passive: false });
-            btn.addEventListener('touchend', stopSimulation, { passive: false });
-            btn.addEventListener('touchcancel', stopSimulation, { passive: false });
-
-            btn.addEventListener('mousedown', startSimulation);
-            btn.addEventListener('mouseup', stopSimulation);
-            btn.addEventListener('mouseleave', stopSimulation);
-        });
-
-        document.querySelectorAll('.ctrl-btn[data-action]').forEach(btn => {
-            const action = btn.getAttribute('data-action');
-            
-            const triggerAction = (e) => {
-                e.preventDefault();
-                btn.classList.add('active');
-                const rect = gameRect();
-                const x = rect.width * 0.5;
-                const y = rect.height * 0.5;
-
-                simulateTouchEvent('touchstart', x, y);
-                setTimeout(() => {
-                    simulateTouchEvent('touchend', x, y);
-                }, 50);
-            };
-
-            const endAction = (e) => {
-                e.preventDefault();
-                btn.classList.remove('active');
-            };
-
-            btn.addEventListener('touchstart', triggerAction, { passive: false });
-            btn.addEventListener('touchend', endAction, { passive: false });
-            btn.addEventListener('mousedown', triggerAction);
-            btn.addEventListener('mouseup', endAction);
-        });
-
-        document.getElementById('mobileController').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-
     </script>
 </body>
 </html>
