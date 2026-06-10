@@ -68,7 +68,7 @@
             justify-content: center;
             align-items: center;
             cursor: pointer;
-            z-index: 1000;
+            z-index: 1001; /* Increased to be above the creeper */
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
             transition: all 0.3s ease;
         }
@@ -78,10 +78,28 @@
             transform: scale(1.1);
         }
 
+        /* --- Still Creeper Styles --- */
+        #movingCreeper {
+            position: fixed;
+            bottom: 10px; /* Stays at the bottom of the page */
+            left: 20px;   /* Positioned at the bottom left */
+            width: 80px;
+            height: 80px;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        #movingCreeper img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
         .page {
             display: none;
             min-height: 100vh;
             padding: 20px;
+            padding-bottom: 120px; /* Add padding so page content isn't hidden behind the creeper */
         }
 
         .page.active {
@@ -94,6 +112,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* --- Dynamic Navbar Styles --- */
         .navbar {
             position: fixed;
             top: 0;
@@ -103,10 +122,17 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            z-index: 100;
-            background: rgba(0, 0, 0, 0.2);
+            z-index: 1002; /* Increased to be above everything */
+            background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transform: translateY(-100%); /* Hidden by default for animation */
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1); /* Smooth slide down */
+        }
+
+        .navbar.visible {
+            transform: translateY(0); /* Slide in */
         }
 
         .navbar .logo {
@@ -115,12 +141,55 @@
             color: #4ade80;
             text-transform: uppercase;
             letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+
+        /* Hamburger Menu Button */
+        .menu-toggle {
+            display: none;
+            font-size: 28px;
+            color: #fff;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            position: relative;
+            width: 30px;
+            height: 24px;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 100%;
+            height: 3px;
+            background: #fff;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+            position: absolute;
+            left: 0;
+        }
+
+        .menu-toggle span:nth-child(1) { top: 0; }
+        .menu-toggle span:nth-child(2) { top: 10px; }
+        .menu-toggle span:nth-child(3) { top: 20px; }
+
+        .menu-toggle.active span:nth-child(1) {
+            top: 10px;
+            transform: rotate(45deg);
+        }
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.active span:nth-child(3) {
+            top: 10px;
+            transform: rotate(-45deg);
         }
 
         .nav-links {
             display: flex;
             gap: 15px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
         .nav-links a {
@@ -128,136 +197,53 @@
             text-decoration: none;
             font-size: 16px;
             cursor: pointer;
-            transition: color 0.3s;
             padding: 8px 12px;
             border-radius: 10px;
+            position: relative;
+            transition: all 0.3s ease;
+            opacity: 0; /* Start invisible for staggered animation */
+            transform: translateY(-20px);
         }
+
+        /* Staggered animation for nav links */
+        .navbar.visible .nav-links a {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .navbar.visible .nav-links a:nth-child(1) { transition-delay: 0.1s; }
+        .navbar.visible .nav-links a:nth-child(2) { transition-delay: 0.2s; }
+        .navbar.visible .nav-links a:nth-child(3) { transition-delay: 0.3s; }
+        .navbar.visible .nav-links a:nth-child(4) { transition-delay: 0.4s; }
+        .navbar.visible .nav-links a:nth-child(5) { transition-delay: 0.5s; }
 
         .nav-links a:hover {
             color: #4ade80;
             background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px); /* Float up on hover */
+            text-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
         }
 
-        .auth-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding-top: 60px;
-        }
-
-        .smart-glass-card {
-            width: 100%;
-            max-width: 400px;
-            padding: 40px;
-            text-align: center;
-        }
-
-        .smart-glass-card img {
-            width: 80%;
-            max-width: 260px;
-            margin-bottom: 30px;
-        }
-
-        .input-container {
-            position: relative;
-            margin-bottom: 20px;
-        }
-
-        .input-container input {
-            width: 100%;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 10px;
-            color: #fff;
-            font-size: 16px;
-            outline: none;
-            transition: 0.3s;
-        }
-
-        .input-container input:focus {
-            border-color: #4ade80;
-            background: rgba(255, 255, 255, 0.15);
-        }
-
-        .input-container label {
-            position: absolute;
-            top: 50%;
-            left: 15px;
-            transform: translateY(-50%);
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 16px;
-            pointer-events: none;
-            transition: 0.3s;
-        }
-
-        .input-container input:focus + label,
-        .input-container input:not(:placeholder-shown) + label {
+        /* --- Blur Overlay for Mobile Menu --- */
+        .blur-overlay {
+            position: fixed;
             top: 0;
-            font-size: 12px;
-            background: rgba(0, 0, 0, 0.5);
-            padding: 2px 8px;
-            border-radius: 5px;
-            color: #4ade80;
-        }
-
-        .toggle-eye {
-            position: absolute;
-            right: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            cursor: pointer;
-        }
-
-        .glass-submit {
+            left: 0;
             width: 100%;
-            padding: 15px;
-            background: #4ade80;
-            border: none;
-            border-radius: 10px;
-            color: #000;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-            margin-top: 10px;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 1001; /* Just below navbar, above content */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            cursor: pointer; /* Click to close */
         }
 
-        .glass-submit:hover {
-            background: #22c55e;
-            box-shadow: 0 0 15px #4ade80;
-        }
-
-        .glass-footer {
-            margin-top: 20px;
-            font-size: 14px;
-        }
-
-        .glass-footer a {
-            color: #4ade80;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        /* Thank you page checkmark animation */
-        .checkmark-circle {
-            width: 80px;
-            height: 80px;
-            background: #4ade80;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 40px;
-            color: #000;
-            margin: 0 auto 20px auto;
-            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        @keyframes popIn {
-            0% { transform: scale(0); }
-            100% { transform: scale(1); }
+        .blur-overlay.active {
+            opacity: 1;
+            visibility: visible;
         }
 
         .home-content {
@@ -301,77 +287,6 @@
         .feature-card h3 {
             margin: 15px 0;
             color: #4ade80;
-        }
-
-        .play-container {
-            padding-top: 80px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .game-frame {
-            width: 100%;
-            max-width: 900px;
-            aspect-ratio: 16/9;
-            margin-bottom: 30px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .game-frame iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-
-        /* --- Note Overlay Styles --- */
-        .note-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(8px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 20;
-            border-radius: 20px;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .note-overlay h2 {
-            color: #4ade80;
-            margin-bottom: 15px;
-            font-size: 28px;
-        }
-
-        .note-overlay p {
-            color: #fff;
-            font-size: 18px;
-            margin-bottom: 30px;
-            line-height: 1.5;
-        }
-
-        .note-overlay button {
-            padding: 12px 35px;
-            background: #4ade80;
-            border: none;
-            border-radius: 10px;
-            color: #000;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .note-overlay button:hover {
-            background: #22c55e;
-            box-shadow: 0 0 15px #4ade80;
         }
 
         /* --- About Page Styles --- */
@@ -446,6 +361,170 @@
             margin-bottom: 15px;
         }
 
+        /* --- Creator Page Styles --- */
+        .creator-container {
+            padding-top: 100px;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .creator-container h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .creator-subtitle {
+            font-size: 20px;
+            color: #4ade80;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .creator-profile {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 50px;
+        }
+
+        .creator-avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(74, 222, 128, 0.2);
+            border: 3px solid #4ade80;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 80px;
+            box-shadow: 0 0 25px rgba(74, 222, 128, 0.3);
+        }
+
+        .creator-bio {
+            flex: 1;
+            min-width: 300px;
+            text-align: left;
+        }
+
+        .creator-bio h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .creator-bio p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        .creator-goals {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .goal-card {
+            width: 300px;
+            padding: 25px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .goal-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .goal-card h3 {
+            margin: 15px 0 10px 0;
+            color: #4ade80;
+            font-size: 20px;
+        }
+
+        .goal-card p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .play-container {
+            padding-top: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-frame {
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 16/9;
+            margin-bottom: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .game-frame iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* --- Note Overlay Styles --- */
+        .note-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .note-overlay h2 {
+            color: #4ade80;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+
+        .note-overlay p {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .note-overlay button {
+            padding: 12px 35px;
+            background: #4ade80;
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .note-overlay button:hover {
+            background: #22c55e;
+            box-shadow: 0 0 15px #4ade80;
+        }
+
         /* --- Gameplay Page Styles --- */
         .gameplay-container {
             padding-top: 100px;
@@ -483,124 +562,95 @@
             left: 0;
         }
 
-        .file-source {
-            margin-top: 40px;
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            display: inline-block;
-        }
-
-        .file-source p {
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 14px;
-            margin: 5px 0;
-        }
-
-        .file-source a {
-            color: #4ade80;
-            text-decoration: none;
-        }
-
-        .file-source a:hover {
-            text-decoration: underline;
-        }
-
+        /* --- Mobile Responsive Styles --- */
         @media (max-width: 768px) {
             .game-frame { aspect-ratio: 4/3; } 
             .gameplay-container h1 { font-size: 32px; }
             .gif-wrapper { aspect-ratio: 16/9; }
             .about-container h1 { font-size: 32px; }
+            .creator-container h1 { font-size: 32px; }
+            .creator-avatar { width: 130px; height: 130px; font-size: 60px; }
+            .creator-bio { text-align: center; min-width: unset; width: 100%; }
+            #movingCreeper { width: 60px; height: 60px; }
+            
+            /* Mobile Nav Toggle */
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: flex; /* Flex for transition, but clipped */
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgba(0, 0, 0, 0.95);
+                backdrop-filter: blur(15px);
+                -webkit-backdrop-filter: blur(15px);
+                padding: 0;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                gap: 0;
+                max-height: 0; /* Animate height */
+                overflow: hidden;
+                transition: max-height 0.4s ease-in-out, padding 0.4s ease-in-out;
+                z-index: -1; /* Behind overlay */
+            }
+
+            .nav-links.show {
+                max-height: 500px; /* Expand slightly more for the new link */
+                padding: 20px 0;
+            }
+
+            .nav-links a {
+                width: 100%;
+                text-align: center;
+                padding: 15px 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                opacity: 1;
+                transform: translateY(0); /* Override desktop stagger for mobile */
+            }
         }
     </style>
 </head>
 <body>
     <button id="soundToggleBtn" onclick="toggleSound()">🔊</button>
+    
+    <!-- Still Creeper Element -->
+    <div id="movingCreeper">
+        <!-- Replace 'creeper.gif' with your actual moving creeper GIF file name -->
+        <img src="creeper-gif-i-made-i-gave-up-on-the-explosion-v0-64rdrjmesq761.gif" alt="Creeper" id="creeperImg">
+    </div>
+
+    <!-- Blur Overlay -->
+    <div class="blur-overlay" id="blurOverlay" onclick="closeMenu()"></div>
+
     <div class="video-bg">
         <video autoplay muted loop playsinline id="bgVideo">
-            <source src="TINY TAKEOVER _ Official Trailer.mp4" type="video/mp4">
+            <source src="Discover Minecraft.mp4" type="video/mp4">
         </video>
     </div>
-    <nav class="navbar" id="mainNav" style="display: none;">
-        <div class="logo">MINECRAFT</div>
-        <div class="nav-links">
+    <nav class="navbar visible" id="mainNav">
+        <button class="menu-toggle" id="menuToggleBtn" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links" id="navLinks">
             <a onclick="showPage('home')">Home</a>
             <a onclick="showPage('about')">About</a>
             <a onclick="showPage('play')">Play</a>
             <a onclick="showPage('gameplay')">Gameplay</a>
-            <a onclick="logout()">Logout</a>
+            <a onclick="showPage('creator')">Creator</a>
         </div>
     </nav>
     
-    <!-- Registration Page (Set as Active Default) -->
-    <div id="registerPage" class="page active">
-        <div class="auth-container">
-            <form class="smart-glass-card glass" onsubmit="event.preventDefault(); showPage('thankYou');">
-                <img src="dq4qndb2oui1bh4kpum133ecph-80a6651351f51573ef2cb01d241b50f3.png" alt="minecraft">
-                <h2 style="margin-bottom: 20px; color: #4ade80;">Create Account</h2>
-                <div class="input-container">
-                    <input type="text" required placeholder=" ">
-                    <label>Username</label>
-                </div>
-                <div class="input-container">
-                    <input type="email" required placeholder=" ">
-                    <label>gmail</label>
-                </div>
-                <div class="input-container">
-                    <input type="password" required placeholder=" ">
-                    <label>password</label>
-                </div>
-                <div class="input-container">
-                    <input type="password" required placeholder=" ">
-                    <label>confirm password</label>
-                </div>
-                <button type="submit" class="glass-submit">Register</button>
-                <div class="glass-footer">
-                    <p>Already have an account? <a onclick="showPage('login')">Login here</a></p>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Thank You Page -->
-    <div id="thankYouPage" class="page">
-        <div class="auth-container">
-            <div class="smart-glass-card glass">
-                <div class="checkmark-circle">✔</div>
-                <h2 style="margin-bottom: 15px; color: #4ade80;">Thank You!</h2>
-                <p style="color: rgba(255,255,255,0.8); margin-bottom: 30px; line-height: 1.6;">Your account has been created successfully. Welcome to the world of Minecraft!</p>
-                <button class="glass-submit" onclick="showPage('home')">Continue to Home</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="loginPage" class="page">
-        <div class="auth-container">
-            <form class="smart-glass-card glass" onsubmit="event.preventDefault(); showPage('home');">
-                <img src="dq4qndb2oui1bh4kpum133ecph-80a6651351f51573ef2cb01d241b50f3.png" alt="minecraft">
-                <div class="input-container">
-                    <input type="email" required placeholder=" ">
-                    <label>gmail</label>
-                </div>
-                <div class="input-container">
-                    <input type="password" id="pass" required placeholder=" ">
-                    <label>password</label>
-                    <span class="toggle-eye" onclick="togglePass()">👁</span>
-                </div>
-                <button type="submit" class="glass-submit">submit</button>
-                <div class="glass-footer">
-                    <a href="#">forget your password</a>
-                    <p>Don't have an account? <a onclick="showPage('register')">Register now</a></p>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div id="homePage" class="page">
+    <!-- Home Page (Set as Default Active) -->
+    <div id="homePage" class="page active">
         <div class="home-content">
+            <img src="dq4qndb2oui1bh4kpum133ecph-80a6651351f51573ef2cb01d241b50f3.png" alt="" width="350">
             <h1>Welcome to the World of Minecraft</h1>
             <p>Explore, build, and survive in an infinite blocky universe. Start your adventure today!</p>
-            <button class="glass-submit" style="width: auto; padding: 15px 40px;" onclick="showPage('play')">Play Now</button>
             
             <div class="features" style="margin-top: 60px;">
                 <div class="feature-card glass">
@@ -695,13 +745,39 @@
         </div>
     </div>
 
+    <!-- Creator Page -->
+    <div id="creatorPage" class="page">
+        <div class="creator-container">
+            <h1>Meet The Creator</h1>
+            <p class="creator-subtitle">The mind behind this web portal</p>
+            
+            <div class="creator-profile">
+                <div class="creator-avatar"><img src="51e774f7b883b7edb850020755d5a57a.jpg" alt="" width="200"></div>
+                <div class="creator-bio glass" style="padding: 30px; border-radius: 20px;">
+                    <h2>Abdullah Mohamed Ahmed Bayumi</h2>
+                    <p>Hello! I am a Mid-level programmer with a deep passion for coding and web development. Building interactive and visually appealing web experiences is what I love to do.</p>
+                    <p>My journey in programming is just getting started, and I am constantly learning and improving my skills every single day.</p>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 30px; color: #fff;">My Vision & Goals</h2>
+            <div class="creator-goals">
+                <div class="goal-card glass">
+                    <h2>🚀</h2>
+                    <h3>Professional Programmer</h3>
+                    <p>My ultimate goal is to elevate my skills to become a Professional Programmer. I am dedicated to mastering advanced concepts, writing clean code, and building complex software systems.</p>
+                </div>
+                <div class="goal-card glass">
+                    <h2>🎓</h2>
+                    <h3>Teach Others</h3>
+                    <p>I strongly believe in sharing knowledge. In the future, I want to teach others about programming, helping beginners overcome challenges and discover the joy of coding just as I did.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         let isSoundOn = false;
-
-        function togglePass() {
-            const passInput = document.getElementById('pass');
-            passInput.type = passInput.type === 'password' ? 'text' : 'password';
-        }
 
         function toggleSound() {
             const bgVideo = document.getElementById('bgVideo');
@@ -723,6 +799,26 @@
             overlay.style.display = 'none';
         }
 
+        function closeMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const menuBtn = document.getElementById('menuToggleBtn');
+            const blurOverlay = document.getElementById('blurOverlay');
+            
+            navLinks.classList.remove('show');
+            menuBtn.classList.remove('active');
+            blurOverlay.classList.remove('active');
+        }
+
+        function toggleMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const menuBtn = document.getElementById('menuToggleBtn');
+            const blurOverlay = document.getElementById('blurOverlay');
+            
+            navLinks.classList.toggle('show');
+            menuBtn.classList.toggle('active');
+            blurOverlay.classList.toggle('active');
+        }
+
         function showPage(pageId) {
             document.querySelectorAll('.page').forEach(page => {
                 page.classList.remove('active');
@@ -733,12 +829,11 @@
             const nav = document.getElementById('mainNav');
             const overlay = document.getElementById('gameNoteOverlay');
             
-            // Hide navbar for Register, Login, and Thank You pages
-            if (pageId === 'login' || pageId === 'register' || pageId === 'thankYou') {
-                nav.style.display = 'none';
-            } else {
-                nav.style.display = 'flex';
-            }
+            // Navbar is always visible now since login/register pages are removed
+            nav.classList.add('visible');
+
+            // Close mobile menu and blur when a link is clicked
+            closeMenu();
 
             if (pageId === 'play') {
                 // Reset the overlay to show the note every time the user navigates to the play page
@@ -751,10 +846,7 @@
                 behavior: 'smooth'
             });
         }
-
-        function logout() {
-            showPage('login');
-        }
     </script>
 </body>
 </html>
+
